@@ -1,0 +1,422 @@
+@font-face {
+  font-family: "Ma Shan Zheng";
+  src: url("/fonts/mashanzheng.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 水墨宣纸色系：纸底、墨色、朱砂、赭石 */
+  --paper: #f4efe3;
+  --paper-2: #faf6ec;
+  --paper-3: #efe7d6;
+  --ink: #2c2822;
+  --ink-soft: #5d564a;
+  --ink-faint: #8c8474;
+  --cinnabar: #9c3b2a;
+  --cinnabar-deep: #7d2b1e;
+  --gold: #a9854f;
+
+  --brand-900: #2c2822;
+  --brand-800: #3b352c;
+  --brand-700: #9c3b2a;
+  --brand-600: #ad4a35;
+  --brand-500: #bb5c45;
+  --brand-50: #f7ece0;
+
+  --bg: var(--paper);
+  --card: #fffdf8;
+  --line: #e0d6c1;
+  --line-strong: #cdbfa3;
+  --text: var(--ink);
+  --text-muted: var(--ink-soft);
+  --text-faint: var(--ink-faint);
+  --ok: #4c6b4f;
+  --ok-bg: #eaf1e7;
+  --warn: #9a6a2c;
+  --warn-bg: #f8eed9;
+  --danger: #a33127;
+  --danger-bg: #f9e6e1;
+  --radius: 4px;
+  --shadow: 0 1px 2px rgba(84, 66, 38, 0.05), 0 4px 14px rgba(84, 66, 38, 0.04);
+  --max-width: 1320px;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+  --font-brush: "Ma Shan Zheng", "Xingkai SC", "STXingkai", "Kaiti SC", "STKaiti", "KaiTi", cursive;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(169, 133, 79, 0.09), transparent 38%),
+    radial-gradient(circle at 88% 72%, rgba(156, 59, 42, 0.05), transparent 42%),
+    repeating-linear-gradient(0deg, rgba(120, 98, 62, 0.028) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(120, 98, 62, 0.018) 0 1px, transparent 1px 7px);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+body.intro-lock {
+  overflow: hidden;
+}
+
+a:hover {
+  color: var(--brand-600);
+}
+
+button {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-brush);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.page {
+  padding-top: 26px;
+  padding-bottom: 56px;
+}
+
+/* ---------- 卡片与区块 ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.section {
+  margin-bottom: 32px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-brush);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
+.section-title .count {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0;
+}
+
+.more-link {
+  font-size: 13px;
+  color: var(--brand-700);
+}
+
+.more-link:hover {
+  color: var(--brand-600);
+}
+
+/* 区域徽标：仿朱印 */
+.zone-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 2px;
+  background: var(--cinnabar);
+  color: #fff8ee;
+  font-family: var(--font-kai);
+  font-size: 12px;
+  font-weight: 600;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 238, 0.35);
+}
+
+/* ---------- 徽标 ---------- */
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 18px;
+  background: #f1ebdd;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.badge--ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.badge--warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.badge--danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.badge--info {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--font-serif);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:hover {
+  border-color: var(--brand-600);
+  color: var(--brand-600);
+}
+
+.btn--primary {
+  background: var(--brand-700);
+  border-color: var(--brand-700);
+  color: #fff8ee;
+}
+
+.btn--primary:hover {
+  background: var(--cinnabar-deep);
+  border-color: var(--cinnabar-deep);
+  color: #fff8ee;
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--brand-700);
+}
+
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- 表单 ---------- */
+.input {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: #fffdf8;
+  font-size: 13px;
+  font-family: var(--font-serif);
+  color: var(--text);
+  outline: none;
+  width: 100%;
+}
+
+.input:focus {
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px rgba(156, 59, 42, 0.1);
+}
+
+/* ---------- 表格 ---------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: #f6f0e2;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
+.table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: #fbf6ea;
+}
+
+.table--clickable tbody tr {
+  cursor: pointer;
+}
+
+/* ---------- 文本 ---------- */
+.muted {
+  color: var(--text-muted);
+}
+
+.faint {
+  color: var(--text-faint);
+}
+
+.small {
+  font-size: 12px;
+}
+
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.empty {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty__title {
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+/* ---------- 网格 ---------- */
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ---------- 书影 ---------- */
+.cover-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--paper-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  box-shadow: 0 3px 10px rgba(74, 58, 32, 0.14);
+}
+
+.cover-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 253, 246, 0.25);
+  pointer-events: none;
+}
+
+.cover-caption {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+/* ---------- 页脚上方的水墨过渡 ---------- */
+.ink-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+}
+
+@media (max-width: 900px) {
+  .grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 0 14px;
+  }
+  .grid--4,
+  .grid--3,
+  .grid--2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
+}

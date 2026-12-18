@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: ancient-humanities
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm --prefix web install --include=dev && npm run build && npm --prefix server install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: DB_CONNECTION_LIMIT
+        value: "5"

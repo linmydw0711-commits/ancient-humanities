@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="水墨山水横幅">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7f2e6" />
+      <stop offset="58%" stop-color="#f1e9d8" />
+      <stop offset="100%" stop-color="#ece2ce" />
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8d9488" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#8d9488" stop-opacity="0.06" />
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5f6a5f" stop-opacity="0.66" />
+      <stop offset="100%" stop-color="#5f6a5f" stop-opacity="0.1" />
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d4239" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#3d4239" stop-opacity="0.18" />
+    </linearGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="7" />
+    </filter>
+    <filter id="mist" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18" />
+    </filter>
+  </defs>
+
+  <rect width="1600" height="420" fill="url(#paper)" />
+
+  <circle cx="1215" cy="102" r="46" fill="#b9825a" opacity="0.28" />
+  <circle cx="1215" cy="102" r="46" fill="none" stroke="#a96f47" stroke-opacity="0.18" />
+
+  <!-- 远山 -->
+  <path d="M0 268 L90 214 L150 236 L232 178 L316 232 L392 196 L470 246 L556 204 L640 250 L736 208 L820 254 L920 216 L1010 258 L1106 220 L1200 262 L1300 224 L1390 266 L1480 232 L1600 268 L1600 420 L0 420 Z" fill="url(#far)" filter="url(#soft)" />
+  <!-- 中山 -->
+  <path d="M0 312 L70 274 L128 296 L196 246 L258 284 L330 258 L402 300 L470 270 L548 306 L620 276 L700 310 L780 282 L862 312 L946 280 L1030 312 L1112 286 L1196 316 L1284 288 L1372 318 L1462 292 L1544 320 L1600 304 L1600 420 L0 420 Z" fill="url(#mid)" />
+  <!-- 近山与坡岸 -->
+  <path d="M0 356 L64 330 L120 348 L188 318 L252 350 L330 326 L402 356 L486 332 L566 360 L650 338 L742 362 L830 340 L922 364 L1012 342 L1108 366 L1204 344 L1300 368 L1398 348 L1494 370 L1600 350 L1600 420 L0 420 Z" fill="url(#near)" />
+
+  <!-- 雾气 -->
+  <ellipse cx="380" cy="330" rx="250" ry="26" fill="#faf6ec" opacity="0.7" filter="url(#mist)" />
+  <ellipse cx="980" cy="344" rx="300" ry="24" fill="#faf6ec" opacity="0.62" filter="url(#mist)" />
+  <ellipse cx="1440" cy="326" rx="210" ry="20" fill="#faf6ec" opacity="0.55" filter="url(#mist)" />
+
+  <!-- 松枝 -->
+  <g stroke="#3a3c33" fill="none" stroke-linecap="round" opacity="0.62">
+    <path d="M1500 420 C1462 372 1436 336 1392 306" stroke-width="5" />
+    <path d="M1400 312 C1370 296 1350 274 1338 250" stroke-width="3" />
+    <path d="M1424 332 C1392 326 1362 330 1338 344" stroke-width="2.4" />
+    <path d="M1456 366 C1424 356 1398 362 1374 378" stroke-width="2.4" />
+    <path d="M1478 392 C1448 384 1428 392 1412 408" stroke-width="2.2" />
+    <path d="M1338 250 C1324 244 1310 246 1298 254" stroke-width="1.8" />
+  </g>
+  <g fill="#44473c" opacity="0.4">
+    <ellipse cx="1318" cy="252" rx="20" ry="7" transform="rotate(-18 1318 252)" />
+    <ellipse cx="1352" cy="276" rx="26" ry="8" transform="rotate(-26 1352 276)" />
+    <ellipse cx="1394" cy="316" rx="30" ry="9" transform="rotate(-30 1394 316)" />
+    <ellipse cx="1360" cy="344" rx="26" ry="8" transform="rotate(-8 1360 344)" />
+    <ellipse cx="1400" cy="384" rx="24" ry="7" transform="rotate(-12 1400 384)" />
+  </g>
+
+  <!-- 飞鸟 -->
+  <g stroke="#4a4b41" stroke-width="1.6" fill="none" opacity="0.5">
+    <path d="M286 138 q10 -8 20 0 q10 -8 20 0" />
+    <path d="M350 116 q8 -6 16 0 q8 -6 16 0" />
+    <path d="M318 164 q7 -5 14 0 q7 -5 14 0" />
+  </g>
+
+  <!-- 纸纹 -->
+  <rect width="1600" height="420" fill="#ffffff" opacity="0.02" />
+  <path d="M0 419 L1600 419" stroke="#c9b99b" stroke-opacity="0.5" />
+</svg>

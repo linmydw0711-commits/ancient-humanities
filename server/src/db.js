@@ -1,0 +1,66 @@
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import mysql from 'mysql2/promise'
+import 'dotenv/config'
+
+const INIT_SQL = path.join(path.dirname(fileURLToPath(import.meta.url)), '../data/cloud_init.sql')
+
+const connectionOptions = {
+  host: process.env.DB_HOST || process.env.MYSQLHOST || '127.0.0.1',
+  port: Number(process.env.DB_PORT || process.env.MYSQLPORT || 3306),
+  user: process.env.DB_USER || process.env.MYSQLUSER,
+  password: process.env.DB_PASSWORD || process.env.MYSQLPASSWORD,
+  database: process.env.DB_NAME || process.env.MYSQLDATABASE,
+  charset: 'utf8mb4',
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+}
+
+export const pool = mysql.createPool({
+  ...connectionOptions,
+  waitForConnections: true,
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 10),
+  dateStrings: true,
+  namedPlaceholders: true,
+})
+
+/** 首次部署到空库时自动建表并导入示例数据（设 AUTO_INIT=false 可关闭） */
+export async function ensureDatabase() {
+  if (process.env.AUTO_INIT === 'false') return
+  const conn = await mysql.createConnection({ ...connectionOptions, multipleStatements: true })
+  try {
+    let needInit = false
+    try {
+      const [rows] = await conn.query('SELECT COUNT(*) AS total FROM ancient_books')
+      needInit = Number(rows[0].total) === 0
+    } catch (err) {
+      if (err.code !== 'ER_NO_SUCH_TABLE') throw err
+      needInit = true
+    }
+    if (!needInit) return
+    const sql = await readFile(INIT_SQL, 'utf8')
+    await conn.query(sql)
+    console.log('[server] 空数据库已自动完成建表与数据导入')
+  } finally {
+    await conn.end()
+  }
+}
+
+/** 执行查询，返回行数组 */
+export async function query(sql, params = []) {
+  const [rows] = await pool.query(sql, params)
+  return rows
+}
+
+/** 执行查询，返回首行或 null */
+export async function queryOne(sql, params = []) {
+  const rows = await query(sql, params)
+  return rows[0] ?? null
+}
+
+/** 标量计数 */
+export async function count(sql, params = []) {
+  const row = await queryOne(sql, params)
+  if (!row) return 0
+  return Number(Object.values(row)[0] ?? 0)
+}
