@@ -17,6 +17,7 @@ const keyword = ref(String(route.query.q ?? ''))
 const dynasty = ref(String(route.query.dynasty ?? ''))
 const identity = ref(String(route.query.identity ?? ''))
 const category = ref(String(route.query.category ?? ''))
+const sort = ref(String(route.query.sort ?? ''))
 const page = ref(Number(route.query.page ?? 1) || 1)
 
 async function load() {
@@ -29,6 +30,7 @@ async function load() {
       dynasty: route.query.dynasty,
       identity: route.query.identity,
       category: route.query.category,
+      sort: route.query.sort,
       page: route.query.page,
     })
     page.value = result.value.page
@@ -83,6 +85,7 @@ watch(
     dynasty.value = String(query.dynasty ?? '')
     identity.value = String(query.identity ?? '')
     category.value = String(query.category ?? '')
+    sort.value = String(query.sort ?? '')
     load()
   },
   { immediate: true },
@@ -148,6 +151,14 @@ watch(
         <select v-model="category" class="input" @change="pushQuery({ category: category || undefined, page: undefined })">
           <option value="">全部</option>
           <option v-for="item in result.filters.categories ?? []" :key="item" :value="item">{{ item }}</option>
+        </select>
+      </label>
+      <label class="filters__field">
+        排序
+        <select v-model="sort" class="input" @change="pushQuery({ sort: sort || undefined, page: undefined })">
+          <option value="">按著录号</option>
+          <option value="dynasty">按朝代</option>
+          <option value="pinyin">按拼音</option>
         </select>
       </label>
       <button class="btn btn--ghost filters__reset" type="button" @click="reset">重置</button>

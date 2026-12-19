@@ -3,8 +3,10 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api.js'
 import Breadcrumb from '../components/Breadcrumb.vue'
+import CopyCitation from '../components/CopyCitation.vue'
 import NotFoundPanel from '../components/NotFoundPanel.vue'
 import StatusBadge from '../components/StatusBadge.vue'
+import { personCitation } from '../utils/citation.js'
 import { formatSource, truncate } from '../utils/format.js'
 
 const route = useRoute()
@@ -17,6 +19,7 @@ const data = ref(null)
 const showPending = ref(false)
 
 const person = computed(() => data.value?.person ?? null)
+const citation = computed(() => personCitation(person.value))
 const breadcrumb = computed(() => [
   { label: '首页', to: '/' },
   { label: '人物库', to: '/persons' },
@@ -96,6 +99,7 @@ watch(() => route.params.personId, load, { immediate: true })
           <h1>{{ person.name || person.id }}</h1>
           <span class="badge badge--info">{{ person.id }}</span>
           <span v-if="person.identity" class="badge">{{ person.identity }}</span>
+          <CopyCitation :text="citation" />
         </div>
         <div class="detail-head__meta">
           <span>朝代：{{ person.dynasty || '未详' }}</span>

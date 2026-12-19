@@ -3,8 +3,10 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api.js'
 import Breadcrumb from '../components/Breadcrumb.vue'
+import CopyCitation from '../components/CopyCitation.vue'
 import NotFoundPanel from '../components/NotFoundPanel.vue'
 import StatusBadge from '../components/StatusBadge.vue'
+import { editionCitation } from '../utils/citation.js'
 import { formatPages, truncate } from '../utils/format.js'
 
 const route = useRoute()
@@ -29,6 +31,10 @@ const breadcrumb = computed(() => [
 ])
 
 const editionsOfBook = computed(() => data.value?.inheritances ?? [])
+
+const citation = computed(() =>
+  editionCitation(book.value, edition.value, data.value?.collections ?? [], data.value?.responsibilities ?? []),
+)
 
 function yearLabel() {
   if (!edition.value) return '未著录'
@@ -97,7 +103,10 @@ watch(() => [route.params.bookId, route.params.editionName], load, { immediate: 
             <span class="sep">|</span>{{ edition.makingType === '抄本' ? '抄写年代' : '刊刻年代' }}：{{ yearLabel() }}
           </p>
         </div>
-        <button class="btn" type="button" @click="goCompare">加入版本对比</button>
+        <div class="edition-head__actions">
+          <CopyCitation :text="citation" />
+          <button class="btn" type="button" @click="goCompare">加入版本对比</button>
+        </div>
       </section>
 
       <!-- C 版本特征 -->
@@ -306,6 +315,13 @@ watch(() => [route.params.bookId, route.params.editionName], load, { immediate: 
 .edition-head h1 {
   font-size: 21px;
   line-height: 1.45;
+}
+
+.edition-head__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .edition-head__meta {

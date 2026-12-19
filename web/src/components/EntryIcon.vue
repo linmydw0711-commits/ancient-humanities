@@ -35,6 +35,18 @@ defineProps({ name: { type: String, default: 'book' } })
       <path d="M4.6 20h5" />
     </template>
 
+    <!-- 版本对比：两册并排 -->
+    <template v-else-if="name === 'compare'">
+      <path d="M4.6 5.4h6.2v13.2H4.6zM13.2 5.4h6.2v13.2h-6.2z" />
+      <path d="M6.4 8.4h2.6M6.4 11.2h2.6M15 8.4h2.6M15 11.2h2.6" />
+    </template>
+
+    <!-- 知识核验：印鉴与勾 -->
+    <template v-else-if="name === 'verify'">
+      <path d="M5.2 5.2h13.6v13.6H5.2z" />
+      <path d="M8.6 12.2l2.3 2.3 4.5-4.9" />
+    </template>
+
     <!-- 文献记载：竹简 -->
     <template v-else>
       <path d="M7.2 4.6v14.8M12 4.6v14.8M16.8 4.6v14.8" />

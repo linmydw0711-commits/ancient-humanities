@@ -100,9 +100,15 @@ export function comparePersonByDynasty(a, b) {
   return byPinyin(a.name, b.name)
 }
 
-/** 事件按时间排序：时间无法识别者置后，同时期按拼音 */
+/** 事件按时间排序：优先用“排序纪年”整数列，缺失时退回文本解析；无法识别者置后 */
 export function compareEventByTime(a, b) {
-  const diff = (yearValue(a.time) ?? 1e9) - (yearValue(b.time) ?? 1e9)
+  const diff = eventYear(a) - eventYear(b)
   if (diff !== 0) return diff
   return byPinyin(a.name, b.name)
+}
+
+function eventYear(row) {
+  const value = row?.sortYear
+  if (value !== null && value !== undefined && value !== '') return Number(value)
+  return yearValue(row?.time) ?? 1e9
 }

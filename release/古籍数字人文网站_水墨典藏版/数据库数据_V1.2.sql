@@ -16,21 +16,6 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Table structure for table `ancient_book_aliases`
---
-
-DROP TABLE IF EXISTS `ancient_book_aliases`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `ancient_book_aliases` (
-  `古籍编号` varchar(40) NOT NULL COMMENT '关联所属古籍的稳定编号；同一古籍有多条别名记录。',
-  `别名` varchar(160) NOT NULL COMMENT '同一古籍的一个别题或异称；同一古籍内不得重复。',
-  PRIMARY KEY (`古籍编号`,`别名`),
-  CONSTRAINT `fk_ancient_book_aliases_古籍` FOREIGN KEY (`古籍编号`) REFERENCES `ancient_books` (`古籍编号`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='古籍别名';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `ancient_book_aliases`
 --
 
@@ -39,25 +24,6 @@ LOCK TABLES `ancient_book_aliases` WRITE;
 INSERT INTO `ancient_book_aliases` VALUES ('AB001','太史公书'),('AB001','太史公记'),('AB002','通鉴'),('AB003','纲目'),('AB005','梦溪'),('AB006','水经'),('AB007','世说'),('AB008','昭明文选'),('AB009','广记'),('AB010','鲁论');
 /*!40000 ALTER TABLE `ancient_book_aliases` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `ancient_books`
---
-
-DROP TABLE IF EXISTS `ancient_books`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `ancient_books` (
-  `古籍编号` varchar(40) NOT NULL COMMENT '全库唯一、稳定的古籍著录标识；不以可能重复的书名识别作品。',
-  `正题名` varchar(160) DEFAULT NULL COMMENT '该部古籍的规范书名；不同作品可以存在近似或相同题名，非唯一键。',
-  `文献类型` varchar(40) DEFAULT NULL COMMENT '书目分类；允许暂未分类。',
-  `成书年代` varchar(80) DEFAULT NULL COMMENT '古籍整体成书的历史年代表达，可写“约明末”“清乾隆年间”；不确定时留空。',
-  `总卷数` int DEFAULT NULL COMMENT '书目著录层面的总卷数（非某版本实存卷数）；必须为正整数；未详留空。',
-  `提要` text COMMENT '作品层面内容简介；不得放入某个版本独有的页叶信息。',
-  PRIMARY KEY (`古籍编号`),
-  CONSTRAINT `chk_ancient_books_总卷数` CHECK (((`总卷数` is null) or (`总卷数` > 0)))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='古籍';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `ancient_books`
@@ -70,57 +36,14 @@ INSERT INTO `ancient_books` VALUES ('AB001','史记','纪传体通史','西汉',
 UNLOCK TABLES;
 
 --
--- Table structure for table `authorship_responsibilities`
---
-
-DROP TABLE IF EXISTS `authorship_responsibilities`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `authorship_responsibilities` (
-  `人物著录号` varchar(40) NOT NULL COMMENT '稳定人物著录标识，允许不同历史人物同名。',
-  `古籍编号` varchar(40) NOT NULL COMMENT '全库唯一、稳定的古籍著录标识；不以可能重复的书名识别作品。',
-  `责任类型` varchar(40) NOT NULL COMMENT '古籍层如作者、编者、注释者；版本层如刊刻者、抄写者、校勘者。',
-  `核定状态` varchar(16) NOT NULL COMMENT '关系的考证状态；取值：待考、核验中、已确认、存疑、已否定。',
-  `依据说明` text COMMENT '著述或版本责任认定的证据说明；未有依据可空，未核实勿写已确认。',
-  PRIMARY KEY (`人物著录号`,`古籍编号`,`责任类型`),
-  KEY `fk_authorship_responsibilities_古籍` (`古籍编号`),
-  CONSTRAINT `fk_authorship_responsibilities_历史人物` FOREIGN KEY (`人物著录号`) REFERENCES `historical_persons` (`人物著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_authorship_responsibilities_古籍` FOREIGN KEY (`古籍编号`) REFERENCES `ancient_books` (`古籍编号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_authorship_responsibilities_依据` CHECK (((`核定状态` <> _utf8mb4'已确认') or ((`依据说明` is not null) and (char_length(trim(`依据说明`)) > 0)))),
-  CONSTRAINT `chk_authorship_responsibilities_核定状态` CHECK ((`核定状态` in (_utf8mb4'待考',_utf8mb4'核验中',_utf8mb4'已确认',_utf8mb4'存疑',_utf8mb4'已否定')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='著述责任';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `authorship_responsibilities`
 --
 
 LOCK TABLES `authorship_responsibilities` WRITE;
 /*!40000 ALTER TABLE `authorship_responsibilities` DISABLE KEYS */;
-INSERT INTO `authorship_responsibilities` VALUES ('HP001','AB001','作者','已确认','《史记·太史公自序》自述撰述始末，历代书目均题司马迁撰，可据以核定。'),('HP002','AB001','注释者','核验中','裴骃《集解》为《史记》三家注之一，注文随《史记》流传。'),('HP003','AB001','注释者','核验中','司马贞《索隐》为《史记》三家注之一，注文随《史记》流传。'),('HP004','AB001','注释者','核验中','张守节《正义》为《史记》三家注之一，注文随《史记》流传。'),('HP005','AB002','编者','已确认','《资治通鉴》卷首进书表及《宋史·司马光传》均记其主修之事。'),('HP006','AB002','注释者','已确认','胡三省《资治通鉴音注》附《通鉴》而行，元刊本即题“音注”。'),('HP007','AB003','作者','已确认','《本草纲目》卷首王世贞序及《明史·方伎传》可证李时珍撰述之责。'),('HP008','AB004','作者','已确认','《天工开物》自序自署“奉新宋应星”，崇祯初刊本卷端题名可据。'),('HP009','AB005','作者','已确认','《梦溪笔谈》自序及《宋史·沈括传》可据以核定著述之责。'),('HP010','AB006','作者','已确认','《水经注》卷首序例及历代书目题郦道元注，可据以核定。'),('HP011','AB007','编者','已确认','《宋书·宗室传》记刘义庆招聚文学之士纂辑，具体执笔者尚可考。'),('HP012','AB008','编者','已确认','《梁书·昭明太子传》记其主持选录诗文之事。'),('HP013','AB009','编者','已确认','《太平广记》卷首进书衔名题“李昉等”，可证其监修之责。'),('HP014','AB010','传统归属','存疑','《论语》为孔门弟子及再传弟子记录纂辑，孔子为言说主体而非唯一著者，传统归属存疑。'),('HP015','AB010','注释者','核验中','何晏《论语集解》为《论语》重要注本，清代阮元刻本收录。'),('HP020','AB006','笺注者','核验中','朱谋㙔《水经注笺》为明代重要注本。');
+INSERT INTO `authorship_responsibilities` VALUES ('HP001','AB001','作者','已确认','《史记·太史公自序》自述撰述始末，历代书目均题司马迁撰，可据以核定。'),('HP002','AB001','注释者','核验中','裴骃《集解》为《史记》三家注之一，注文随《史记》流传。'),('HP003','AB001','注释者','核验中','司马贞《索隐》为《史记》三家注之一，注文随《史记》流传。'),('HP004','AB001','注释者','核验中','张守节《正义》为《史记》三家注之一，注文随《史记》流传。'),('HP005','AB002','编者','已确认','《资治通鉴》卷首进书表及《宋史·司马光传》均记其主修之事。'),('HP006','AB002','注释者','已确认','胡三省《资治通鉴音注》附《通鉴》而行，元刊本即题“音注”。'),('HP007','AB003','作者','已确认','《本草纲目》卷首王世贞序及《明史·方伎传》可证李时珍撰述之责。'),('HP008','AB004','作者','已确认','《天工开物》自序自署“奉新宋应星”，崇祯初刊本卷端题名可据。'),('HP009','AB005','作者','已确认','《梦溪笔谈》自序及《宋史·沈括传》可据以核定著述之责。'),('HP010','AB006','作者','已确认','《水经注》卷首序例及历代书目题郦道元注，可据以核定。'),('HP011','AB007','编者','已确认','《宋书·宗室传》记刘义庆招聚文学之士纂辑，具体执笔者尚可考。'),('HP012','AB008','编者','已确认','《梁书·昭明太子传》记其主持选录诗文之事。'),('HP013','AB009','编者','已确认','《太平广记》卷首进书衔名题“李昉等”，可证其监修之责。'),('HP014','AB010','传统归属','存疑','《论语》为孔门弟子及再传弟子记录纂辑，孔子为言说主体而非唯一著者，传统归属存疑。'),('HP015','AB010','注释者','核验中','何晏《论语集解》为《论语》重要注本，清代阮元刻本收录。'),('HP020','AB006','笺注者','核验中','朱谋㙔《水经注笺》为明代重要注本。'),('HP040','AB009','编纂者','已确认','《太平广记》为北宋太平兴国年间李昉等奉敕编纂，扈蒙预修，见《宋史》本传及进书诸臣衔名。');
 /*!40000 ALTER TABLE `authorship_responsibilities` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `collections`
---
-
-DROP TABLE IF EXISTS `collections`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `collections` (
-  `古籍编号` varchar(40) NOT NULL COMMENT '被收藏版本的古籍标识，与版本名称构成复合外键。',
-  `版本名称` varchar(160) NOT NULL COMMENT '被收藏的具体版本名称，仅在该古籍范围内唯一。',
-  `藏所名称` varchar(160) NOT NULL COMMENT '收藏该版本的藏所；同名藏所需先解决唯一性。',
-  `入藏时间` varchar(80) DEFAULT NULL COMMENT '记录该版本在本藏所的入藏年代，使用 VARCHAR 保留原始著录文字；年代不详时允许 NULL。不参与主键或唯一性判断。',
-  `保存状况` varchar(80) DEFAULT NULL COMMENT '如完好、残缺、待检查等保存现状；可以暂空。',
-  `得书方式` varchar(80) DEFAULT NULL COMMENT '购入、捐赠、转藏、拨交等途径；未知留空。',
-  PRIMARY KEY (`古籍编号`,`版本名称`,`藏所名称`),
-  KEY `fk_collections_藏所` (`藏所名称`),
-  CONSTRAINT `fk_collections_版本` FOREIGN KEY (`古籍编号`, `版本名称`) REFERENCES `editions` (`古籍编号`, `版本名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_collections_藏所` FOREIGN KEY (`藏所名称`) REFERENCES `repositories` (`藏所名称`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='收藏';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `collections`
@@ -133,25 +56,6 @@ INSERT INTO `collections` VALUES ('AB001','中华书局1959年点校本','南京
 UNLOCK TABLES;
 
 --
--- Table structure for table `digital_resources`
---
-
-DROP TABLE IF EXISTS `digital_resources`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `digital_resources` (
-  `资源名称` varchar(180) NOT NULL COMMENT '数字资源全库唯一、稳定且非空的规范名称；不允许以重复文件名登记不同资源。',
-  `资源类型` varchar(24) NOT NULL COMMENT '取值：影像、OCR文本、人工录入文本、校勘文本、其他。',
-  `存储位置` varchar(1000) NOT NULL COMMENT '文件路径、对象存储地址或 URI；应为可追溯的稳定位置。',
-  `OCR状态` varchar(16) NOT NULL COMMENT '取值：未提供、未处理、已识别、待校对、已校对、不适用；影像可标记“不适用”。',
-  `文件格式` varchar(20) DEFAULT NULL COMMENT '如 PDF、JPG、PNG、TXT、XML；按实际文件格式填写。',
-  PRIMARY KEY (`资源名称`),
-  CONSTRAINT `chk_digital_resources_OCR状态` CHECK ((`OCR状态` in (_utf8mb4'未提供',_utf8mb4'未处理',_utf8mb4'已识别',_utf8mb4'待校对',_utf8mb4'已校对',_utf8mb4'不适用'))),
-  CONSTRAINT `chk_digital_resources_资源类型` CHECK ((`资源类型` in (_utf8mb4'影像',_utf8mb4'OCR文本',_utf8mb4'人工录入文本',_utf8mb4'校勘文本',_utf8mb4'其他')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='数字资源';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `digital_resources`
 --
 
@@ -162,28 +66,6 @@ INSERT INTO `digital_resources` VALUES ('《史记》中华书局点校本卷六
 UNLOCK TABLES;
 
 --
--- Table structure for table `edition_inheritances`
---
-
-DROP TABLE IF EXISTS `edition_inheritances`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `edition_inheritances` (
-  `源古籍编号` varchar(40) NOT NULL COMMENT '承袭关系中作为来源版本的古籍编号。',
-  `源版本名称` varchar(160) NOT NULL COMMENT '承袭关系中的来源版本名称，配合源古籍编号定位来源版本。',
-  `承袭古籍编号` varchar(40) NOT NULL COMMENT '承袭关系中作为后继/承袭方的古籍编号。',
-  `承袭版本名称` varchar(160) NOT NULL COMMENT '承袭关系中承袭方版本名称。',
-  `承袭类型` varchar(32) DEFAULT NULL COMMENT '如刊刻承袭、抄写承袭、翻刻、改编、待考等；按项目统一。',
-  `承袭年代` varchar(80) DEFAULT NULL COMMENT '版本承袭的年代文本；约略或尚未证实可空。',
-  `承袭依据` text COMMENT '支持承袭判断的校勘、序跋或研究依据；存疑时注明。',
-  PRIMARY KEY (`源古籍编号`,`源版本名称`,`承袭古籍编号`,`承袭版本名称`),
-  KEY `fk_edition_inheritances_承袭版本` (`承袭古籍编号`,`承袭版本名称`),
-  CONSTRAINT `fk_edition_inheritances_承袭版本` FOREIGN KEY (`承袭古籍编号`, `承袭版本名称`) REFERENCES `editions` (`古籍编号`, `版本名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_edition_inheritances_源版本` FOREIGN KEY (`源古籍编号`, `源版本名称`) REFERENCES `editions` (`古籍编号`, `版本名称`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='承袭';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `edition_inheritances`
 --
 
@@ -192,71 +74,6 @@ LOCK TABLES `edition_inheritances` WRITE;
 INSERT INTO `edition_inheritances` VALUES ('AB001','南宋庆元间建安黄善夫家塾刻三家注本','AB001','明嘉靖间王延喆覆宋刻本','待考',NULL,'王延喆本行款与黄善夫本相近，然牌记、刻工名不同，是否径以黄善夫本为底本尚无确证，暂标待考。'),('AB001','明嘉靖间王延喆覆宋刻本','AB001','中华书局1959年点校本','参校','1959年','点校本校勘记多处引用王延喆本，属参校系统，非底本。'),('AB002','元刊胡三省音注本','AB002','中华书局1956年点校本','点校底本','1956年','点校本以胡三省音注本为工作底本，参校宋刊本。'),('AB003','金陵初刻本','AB003','江西重刊本','待考',NULL,'江西重刊本行款近金陵本而附图增刻，序跋未言所据底本，直接承袭关系尚未证实，暂标待考。'),('AB004','崇祯十年初刊本','AB004','日本江户时期翻刻本','翻刻','江户时期（具体刊年待考）','日本翻刻本行款、插图与崇祯本相符，可判为翻刻系统；具体底本与刊年据书末题识待定。'),('AB008','南宋淳熙八年尤袤刻本','AB008','清嘉庆十四年胡克家覆刻宋尤袤本','覆刻','清嘉庆十四年（1809）','胡克家延顾广圻以宋尤袤本覆刻，行款、篇第一仍其旧，别撰《考异》十卷；改字与避讳情况须据《考异》核对。');
 /*!40000 ALTER TABLE `edition_inheritances` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_edition_inheritances_bi` BEFORE INSERT ON `edition_inheritances` FOR EACH ROW BEGIN
-    IF NEW.`源古籍编号` = NEW.`承袭古籍编号`
-       AND NEW.`源版本名称` = NEW.`承袭版本名称` THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = '承袭关系不能指向自身版本';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_edition_inheritances_bu` BEFORE UPDATE ON `edition_inheritances` FOR EACH ROW BEGIN
-    IF NEW.`源古籍编号` = NEW.`承袭古籍编号`
-       AND NEW.`源版本名称` = NEW.`承袭版本名称` THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = '承袭关系不能指向自身版本';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-
---
--- Table structure for table `edition_responsibilities`
---
-
-DROP TABLE IF EXISTS `edition_responsibilities`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `edition_responsibilities` (
-  `人物著录号` varchar(40) NOT NULL COMMENT '稳定人物著录标识，允许不同历史人物同名。',
-  `古籍编号` varchar(40) NOT NULL COMMENT '全库唯一、稳定的古籍著录标识；不以可能重复的书名识别作品。',
-  `版本名称` varchar(160) NOT NULL COMMENT '只要求在所属古籍中唯一，和古籍编号一起确定具体版本。',
-  `责任类型` varchar(40) NOT NULL COMMENT '古籍层如作者、编者、注释者；版本层如刊刻者、抄写者、校勘者。',
-  `核定状态` varchar(16) NOT NULL COMMENT '关系的考证状态；取值：待考、核验中、已确认、存疑、已否定。',
-  `依据说明` text COMMENT '著述或版本责任认定的证据说明；未有依据可空，未核实勿写已确认。',
-  PRIMARY KEY (`人物著录号`,`古籍编号`,`版本名称`,`责任类型`),
-  KEY `fk_edition_responsibilities_版本` (`古籍编号`,`版本名称`),
-  CONSTRAINT `fk_edition_responsibilities_历史人物` FOREIGN KEY (`人物著录号`) REFERENCES `historical_persons` (`人物著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_edition_responsibilities_版本` FOREIGN KEY (`古籍编号`, `版本名称`) REFERENCES `editions` (`古籍编号`, `版本名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_edition_responsibilities_依据` CHECK (((`核定状态` <> _utf8mb4'已确认') or ((`依据说明` is not null) and (char_length(trim(`依据说明`)) > 0)))),
-  CONSTRAINT `chk_edition_responsibilities_核定状态` CHECK ((`核定状态` in (_utf8mb4'待考',_utf8mb4'核验中',_utf8mb4'已确认',_utf8mb4'存疑',_utf8mb4'已否定')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='版本责任';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `edition_responsibilities`
@@ -264,31 +81,9 @@ CREATE TABLE `edition_responsibilities` (
 
 LOCK TABLES `edition_responsibilities` WRITE;
 /*!40000 ALTER TABLE `edition_responsibilities` DISABLE KEYS */;
-INSERT INTO `edition_responsibilities` VALUES ('HP002','AB001','南宋庆元间建安黄善夫家塾刻三家注本','注释者','核验中','裴骃《集解》为《史记》注释之一家，黄善夫本三家注合刻收录其书；具体收录范围与删节情况待核。'),('HP003','AB001','南宋庆元间建安黄善夫家塾刻三家注本','注释者','核验中','司马贞《索隐》三十卷，黄善夫本并入正文之下，删略处须与原书对校。'),('HP004','AB001','南宋庆元间建安黄善夫家塾刻三家注本','注释者','核验中','张守节《正义》三十卷，黄善夫本合刻时多有节略，须核对单行本。'),('HP006','AB002','元刊胡三省音注本','注释者','已确认','版本直题“音注”，卷首胡三省自序述作注始末，可据以核定。'),('HP017','AB010','清阮元刻十三经注疏本','校刻者','已确认','阮元总领《十三经注疏》校刻，各经卷末附《校勘记》，责任明确。'),('HP018','AB001','南宋庆元间建安黄善夫家塾刻三家注本','刊刻者','已确认','黄善夫家塾刊刻三家注合刻本，刊记与藏印可证。'),('HP020','AB006','明万历四十三年朱谋㙔《水经注笺》','笺注者','核验中','《水经注笺》卷端题“朱谋㙔笺”，自序述笺注缘起；刊刻者与刊年待据牌记核。'),('HP021','AB007','南宋绍兴八年董弅刻本','刊刻者','待考','董弅刻本卷末有刻书跋，然董氏生平与刊刻始末记载稀少，责任关系暂标待考。'),('HP022','AB008','清嘉庆十四年胡克家覆刻宋尤袤本','重刻者','已确认','覆刻宋尤袤本卷末《考异》后序自述重刻经过，责任可据。'),('HP023','AB009','明嘉靖四十五年谈恺刻本','刊刻者','核验中','谈恺刻本卷首谈氏序述刊行之事，具体刊年与校补范围待核。'),('HP037','AB004','崇祯十年初刊本','刊行资助者','核验中','据初刻本序跋，涂绍煃助其刊行。'),('HP039','AB003','金陵初刻本','刊刻者','核验中','金陵本刊行者，主持细节待考。');
+INSERT INTO `edition_responsibilities` VALUES ('HP002','AB001','南宋庆元间建安黄善夫家塾刻三家注本','注释者','核验中','裴骃《集解》为《史记》注释之一家，黄善夫本三家注合刻收录其书；具体收录范围与删节情况待核。'),('HP003','AB001','南宋庆元间建安黄善夫家塾刻三家注本','注释者','核验中','司马贞《索隐》三十卷，黄善夫本并入正文之下，删略处须与原书对校。'),('HP004','AB001','南宋庆元间建安黄善夫家塾刻三家注本','注释者','核验中','张守节《正义》三十卷，黄善夫本合刻时多有节略，须核对单行本。'),('HP006','AB002','元刊胡三省音注本','注释者','已确认','版本直题“音注”，卷首胡三省自序述作注始末，可据以核定。'),('HP017','AB010','清阮元刻十三经注疏本','校刻者','已确认','阮元总领《十三经注疏》校刻，各经卷末附《校勘记》，责任明确。'),('HP018','AB001','南宋庆元间建安黄善夫家塾刻三家注本','刊刻者','已确认','黄善夫家塾刊刻三家注合刻本，刊记与藏印可证。'),('HP020','AB006','明万历四十三年朱谋㙔《水经注笺》','笺注者','核验中','《水经注笺》卷端题“朱谋㙔笺”，自序述笺注缘起；刊刻者与刊年待据牌记核。'),('HP021','AB007','南宋绍兴八年董弅刻本','刊刻者','待考','董弅刻本卷末有刻书跋，然董氏生平与刊刻始末记载稀少，责任关系暂标待考。'),('HP022','AB008','清嘉庆十四年胡克家覆刻宋尤袤本','重刻者','已确认','覆刻宋尤袤本卷末《考异》后序自述重刻经过，责任可据。'),('HP023','AB009','明嘉靖四十五年谈恺刻本','刊刻者','核验中','谈恺刻本卷首谈氏序述刊行之事，具体刊年与校补范围待核。'),('HP037','AB004','崇祯十年初刊本','刊行资助者','核验中','据初刻本序跋，涂绍煃助其刊行。'),('HP038','AB003','金陵初刻本','序作者','已确认','金陵初刻本卷首冠王世贞序，推重此书，序文署名可据。'),('HP039','AB003','金陵初刻本','刊刻者','核验中','金陵本刊行者，主持细节待考。'),('HP049','AB008','南宋淳熙八年尤袤刻本','刊刻者','已确认','《文选》淳熙八年刻本卷末载尤袤刻书跋，版本名称亦直署尤袤，责任可据。');
 /*!40000 ALTER TABLE `edition_responsibilities` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `editions`
---
-
-DROP TABLE IF EXISTS `editions`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `editions` (
-  `古籍编号` varchar(40) NOT NULL COMMENT '该版本唯一所属古籍；古籍—版本为1:N。',
-  `版本名称` varchar(160) NOT NULL COMMENT '只要求在所属古籍中唯一，和古籍编号一起确定具体版本。',
-  `制作方式` varchar(24) NOT NULL COMMENT '说明版本形成方式；取值：刊本、抄本、稿本、整理本、其他。',
-  `刊刻年代` varchar(80) DEFAULT NULL COMMENT '刊刻类版本的原始年代文字，允许约略或待考；非刊本可留空。',
-  `抄写年代` varchar(80) DEFAULT NULL COMMENT '抄写类版本的原始年代文字，允许约略或待考；非抄本可留空。',
-  `完整性说明` text COMMENT '该版本存缺、残佚、配补等说明；不假定卷册齐全。',
-  `版式` varchar(200) DEFAULT NULL COMMENT '行款、版框或其他版本形式特点；以实际著录为准。',
-  `著录备注` text COMMENT '版本级未能归入标准字段的简短著录说明。',
-  PRIMARY KEY (`古籍编号`,`版本名称`),
-  CONSTRAINT `fk_editions_古籍` FOREIGN KEY (`古籍编号`) REFERENCES `ancient_books` (`古籍编号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_editions_制作方式` CHECK ((`制作方式` in (_utf8mb4'刊本',_utf8mb4'抄本',_utf8mb4'稿本',_utf8mb4'整理本',_utf8mb4'其他')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='版本';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `editions`
@@ -301,29 +96,6 @@ INSERT INTO `editions` VALUES ('AB001','中华书局1959年点校本','整理本
 UNLOCK TABLES;
 
 --
--- Table structure for table `event_correspondences`
---
-
-DROP TABLE IF EXISTS `event_correspondences`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `event_correspondences` (
-  `事件名称` varchar(200) NOT NULL COMMENT '历史事件的规范名称，全库唯一且非空，不以不同记载的异文分别命名同一历史事件。',
-  `文本事件名称` varchar(200) NOT NULL COMMENT '文本事件的规范著录名称，全库唯一且非空；名称相同的原始事件描述仍须按文献语境核辨。',
-  `对应判断` varchar(16) NOT NULL COMMENT '取值：同一、不同、待定；仅表示对应研究判断，不按姓名自动确认。',
-  `核定状态` varchar(16) NOT NULL COMMENT '关系的考证状态；取值：待考、核验中、已确认、存疑、已否定。',
-  `依据摘要` text COMMENT '判断人物/事件对应关系的证据摘要，尽量指向可核查的文献。',
-  PRIMARY KEY (`事件名称`,`文本事件名称`),
-  KEY `fk_event_correspondences_文本事件` (`文本事件名称`),
-  CONSTRAINT `fk_event_correspondences_历史事件` FOREIGN KEY (`事件名称`) REFERENCES `historical_events` (`事件名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_event_correspondences_文本事件` FOREIGN KEY (`文本事件名称`) REFERENCES `textual_events` (`文本事件名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_event_correspondences_依据` CHECK (((`核定状态` <> _utf8mb4'已确认') or ((`依据摘要` is not null) and (char_length(trim(`依据摘要`)) > 0)))),
-  CONSTRAINT `chk_event_correspondences_对应判断` CHECK ((`对应判断` in (_utf8mb4'同一',_utf8mb4'不同',_utf8mb4'待定'))),
-  CONSTRAINT `chk_event_correspondences_核定状态` CHECK ((`核定状态` in (_utf8mb4'待考',_utf8mb4'核验中',_utf8mb4'已确认',_utf8mb4'存疑',_utf8mb4'已否定')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='事件对应';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `event_correspondences`
 --
 
@@ -334,31 +106,6 @@ INSERT INTO `event_correspondences` VALUES ('《天工开物》刊行','TE006 �
 UNLOCK TABLES;
 
 --
--- Table structure for table `event_mentions`
---
-
-DROP TABLE IF EXISTS `event_mentions`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `event_mentions` (
-  `文本事件名称` varchar(200) NOT NULL COMMENT '文本事件的规范著录名称，全库唯一且非空；名称相同的原始事件描述仍须按文献语境核辨。',
-  `记载著录号` varchar(40) NOT NULL COMMENT '保留事件在这一条原始记载中的独立表述。',
-  `记述序号` int NOT NULL COMMENT '同一文本事件在同一记载中的记述次序，正整数。',
-  `当次事件角色` varchar(80) DEFAULT NULL COMMENT '该事件在文献中的主要叙述、背景事件等作用。',
-  `记述状态` varchar(16) NOT NULL COMMENT '取值：明确、存疑、待考；反映具体记载的识读及判断状态。',
-  `时间表达` varchar(160) DEFAULT NULL COMMENT '该条记载中对事件发生时间的原文或整理表达，不覆盖历史事件时间。',
-  `地点表达` varchar(180) DEFAULT NULL COMMENT '该条记载中对地点的表达，不覆盖历史事件的核验地点。',
-  `背景表达` text COMMENT '该条记载中表达的历史背景，可与其他文献不同。',
-  PRIMARY KEY (`文本事件名称`,`记载著录号`,`记述序号`),
-  KEY `fk_event_mentions_记载` (`记载著录号`),
-  CONSTRAINT `fk_event_mentions_文本事件` FOREIGN KEY (`文本事件名称`) REFERENCES `textual_events` (`文本事件名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_event_mentions_记载` FOREIGN KEY (`记载著录号`) REFERENCES `records` (`记载著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_event_mentions_记述序号` CHECK ((`记述序号` > 0)),
-  CONSTRAINT `chk_event_mentions_记述状态` CHECK ((`记述状态` in (_utf8mb4'明确',_utf8mb4'存疑',_utf8mb4'待考')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='事件记述';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `event_mentions`
 --
 
@@ -367,88 +114,6 @@ LOCK TABLES `event_mentions` WRITE;
 INSERT INTO `event_mentions` VALUES ('TE001 秦并天下','R001',1,'核心事件','明确','秦王政二十六年（前221）','齐地及秦廷','兼并战争与统一进程的叙述摘要。'),('TE002 赤壁交兵','R003',1,'核心事件','明确','建安十三年（208）冬','赤壁（一说在今蒲圻，一说在汉阳一带）','《资治通鉴》记于赤壁；《三国志》诸传表述互有出入，地点与参与者数目历来有考辨。'),('TE003 安史起兵','R004',1,'核心事件','明确','天宝十四载（755）十一月','范阳及所过州县','记载叛乱起因、军事进程及唐廷应对。'),('TE004 新法推行','R005',1,'核心事件','明确','熙宁二年（1069）二月起','开封及诸路州县','记载新法推行及相关政治争论。'),('TE004 新法推行','R021',2,'背景','待考','熙宁年间','汴京','《论语》注疏之学在熙宁经义取士背景下受新法影响，具体关联待考。'),('TE005 本草编纂','R006',1,'编纂背景','明确','明嘉靖至万历年间','湖广蕲州等地','文本侧重著述过程与药物知识整理。'),('TE005 本草编纂','R007',2,'成书背景','存疑','万历年间','蕲州','甘草条或经《本草纲目》编纂时汇编旧本草而成，文本层次存疑。'),('TE006 《天工开物》自序论述万物事理','R008',1,'自序内容','明确','崇祯十年（1637）前后','序文未著','R008引文出自《天工开物》自序，表达天地万物与事理关系；该段不能单独证明《天工开物》刊行事实。'),('TE007 指南针观察','R010',1,'科学观察','明确','北宋元祐年间（约1088—1093）','润州梦溪园','保留文本对磁针指南现象的描述，不直接替代现代科学解释。'),('TE008 水道与沿岸地理考述','R012',1,'地理考述','明确','北魏正光年间（约520—525）','三峡至江陵一段','文本按水道组织地理与沿岸历史信息。'),('TE009 魏晋人物言行记述','R014',1,'人物轶事汇辑','明确','汉末至东晋（文本所涉时期）','建康及相关地区','此为文本汇辑行为，不等同于单一历史事件。'),('TE010 《文选》作品编次','R016',1,'文学编纂','明确','梁普通年间（约520—526）','建康东宫','记录文学作品选录与编次的文本活动。'),('TE011 《太平广记》分类编纂','R018',1,'文献编纂','明确','北宋太平兴国年间','开封','记录分类汇辑故事材料的编纂活动。'),('TE012 《论语》问答与传承','R020',1,'经典言行记述','明确','春秋晚期（文本语境）','鲁国','保留经典文本中的言说语境。'),('TE012 《论语》问答与传承','R021',2,'历代注释与整理','明确','汉魏至清代（长期传承）','多地','区分原始言说、后世注释与校刻整理。');
 /*!40000 ALTER TABLE `event_mentions` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_event_mentions_bu` BEFORE UPDATE ON `event_mentions` FOR EACH ROW BEGIN
-    IF (
-        OLD.`文本事件名称` <> NEW.`文本事件名称`
-        OR OLD.`记载著录号` <> NEW.`记载著录号`
-    )
-    AND EXISTS (
-        SELECT 1
-        FROM `event_related_persons` AS p
-        WHERE p.`文本事件名称` = OLD.`文本事件名称`
-          AND p.`记载著录号` = OLD.`记载著录号`
-    )
-    AND NOT EXISTS (
-        SELECT 1
-        FROM `event_mentions` AS e
-        WHERE e.`文本事件名称` = OLD.`文本事件名称`
-          AND e.`记载著录号` = OLD.`记载著录号`
-          AND e.`记述序号` <> OLD.`记述序号`
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT =
-        'C05违约：修改事件记述会导致已有事件关涉人物失去对应记述';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_event_mentions_bd` BEFORE DELETE ON `event_mentions` FOR EACH ROW BEGIN
-    IF EXISTS (
-        SELECT 1
-        FROM `event_related_persons` AS p
-        WHERE p.`文本事件名称` = OLD.`文本事件名称`
-          AND p.`记载著录号` = OLD.`记载著录号`
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT =
-        'C05违约：该事件记述仍被事件关涉人物引用，不能删除';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-
---
--- Table structure for table `event_participations`
---
-
-DROP TABLE IF EXISTS `event_participations`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `event_participations` (
-  `人物著录号` varchar(40) NOT NULL COMMENT '稳定人物著录标识，允许不同历史人物同名。',
-  `事件名称` varchar(200) NOT NULL COMMENT '历史事件的规范名称，全库唯一且非空，不以不同记载的异文分别命名同一历史事件。',
-  `参与角色` varchar(80) DEFAULT NULL COMMENT '人物参与现实事件的具体角色或身份。',
-  `参与方式` varchar(200) DEFAULT NULL COMMENT '参与事件的具体方式说明。',
-  PRIMARY KEY (`人物著录号`,`事件名称`),
-  KEY `fk_event_participations_历史事件` (`事件名称`),
-  CONSTRAINT `fk_event_participations_历史事件` FOREIGN KEY (`事件名称`) REFERENCES `historical_events` (`事件名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_event_participations_历史人物` FOREIGN KEY (`人物著录号`) REFERENCES `historical_persons` (`人物著录号`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='参与';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `event_participations`
@@ -461,28 +126,6 @@ INSERT INTO `event_participations` VALUES ('HP002','《史记》三家注的汇�
 UNLOCK TABLES;
 
 --
--- Table structure for table `event_related_persons`
---
-
-DROP TABLE IF EXISTS `event_related_persons`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `event_related_persons` (
-  `文本事件名称` varchar(200) NOT NULL COMMENT '文本事件的规范著录名称，全库唯一且非空；名称相同的原始事件描述仍须按文献语境核辨。',
-  `记载著录号` varchar(40) NOT NULL COMMENT '人物出现及文本事件的共同记载语境；需额外核验事件确在此记载中被记述。',
-  `文本人物著录号` varchar(40) NOT NULL COMMENT '文本人物对象的稳定著录号，不强行以原文称谓唯一标识。',
-  `出现序号` int NOT NULL COMMENT '精确关联人物出现，避免把同一人物多次出现混为一条。',
-  `人物角色` varchar(80) DEFAULT NULL COMMENT '该文本人物在此记载所述事件中的角色；文献依据不足、角色暂无法判定时允许 NULL，不强行推定。',
-  PRIMARY KEY (`文本事件名称`,`记载著录号`,`文本人物著录号`,`出现序号`),
-  KEY `fk_event_related_persons_记载` (`记载著录号`),
-  KEY `fk_event_related_persons_人物出现` (`文本人物著录号`,`记载著录号`,`出现序号`),
-  CONSTRAINT `fk_event_related_persons_人物出现` FOREIGN KEY (`文本人物著录号`, `记载著录号`, `出现序号`) REFERENCES `person_occurrences` (`文本人物著录号`, `记载著录号`, `出现序号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_event_related_persons_文本事件` FOREIGN KEY (`文本事件名称`) REFERENCES `textual_events` (`文本事件名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_event_related_persons_记载` FOREIGN KEY (`记载著录号`) REFERENCES `records` (`记载著录号`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='事件关涉人物';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `event_related_persons`
 --
 
@@ -491,90 +134,6 @@ LOCK TABLES `event_related_persons` WRITE;
 INSERT INTO `event_related_persons` VALUES ('TE001 秦并天下','R001','TP001',1,'统一战争决策者'),('TE001 秦并天下','R001','TP002',1,'秦廷臣僚'),('TE002 赤壁交兵','R003','TP004',1,'曹操军统帅'),('TE002 赤壁交兵','R003','TP005',1,'孙吴方面统帅'),('TE002 赤壁交兵','R003','TP024',1,'提出并参与火攻方案'),('TE003 安史起兵','R004','TP007',1,'唐廷君主'),('TE003 安史起兵','R004','TP008',1,'叛乱发动者'),('TE004 新法推行','R005','TP009',1,'新法推行者'),('TE004 新法推行','R005','TP010',1,'政见讨论者'),('TE005 本草编纂','R006','TP011',1,'著述与编纂者'),('TE009 魏晋人物言行记述','R014','TP015',1,'编纂者'),('TE011 《太平广记》分类编纂','R018','TP018',1,'奉敕编纂者'),('TE012 《论语》问答与传承','R020','TP020',1,'传统言说主体'),('TE012 《论语》问答与传承','R021','TP021',1,'后世注家'),('TE012 《论语》问答与传承','R021','TP022',1,'后世注家'),('TE012 《论语》问答与传承','R021','TP023',1,NULL);
 /*!40000 ALTER TABLE `event_related_persons` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_event_related_persons_bi` BEFORE INSERT ON `event_related_persons` FOR EACH ROW BEGIN
-    -- 检查出现序号必须为正整数
-    IF NEW.`出现序号` <= 0 THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = '出现序号必须大于0';
-    END IF;
-
-    -- C05：检查同一文本事件在同一记载中是否存在事件记述
-    IF NOT EXISTS (
-        SELECT 1
-        FROM `event_mentions` AS e
-        WHERE e.`文本事件名称` = NEW.`文本事件名称`
-          AND e.`记载著录号` = NEW.`记载著录号`
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT =
-        'C05 违约：该文本事件尚未在指定记载中建立事件记述';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_event_related_persons_bu` BEFORE UPDATE ON `event_related_persons` FOR EACH ROW BEGIN
-    -- 检查出现序号必须为正整数
-    IF NEW.`出现序号` <= 0 THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = '出现序号必须大于0';
-    END IF;
-
-    -- C05：检查同一文本事件在同一记载中是否存在事件记述
-    IF NOT EXISTS (
-        SELECT 1
-        FROM `event_mentions` AS e
-        WHERE e.`文本事件名称` = NEW.`文本事件名称`
-          AND e.`记载著录号` = NEW.`记载著录号`
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT =
-        'C05 违约：该文本事件尚未在指定记载中建立事件记述';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-
---
--- Table structure for table `historical_events`
---
-
-DROP TABLE IF EXISTS `historical_events`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `historical_events` (
-  `事件名称` varchar(200) NOT NULL COMMENT '历史事件的规范名称，全库唯一且非空，不以不同记载的异文分别命名同一历史事件。',
-  `发生时间` varchar(120) DEFAULT NULL COMMENT '核验后的历史事件时间，可为年号或约略表达；未知时空。',
-  `发生地点` varchar(180) DEFAULT NULL COMMENT '核验后的现实发生地点；不同记载的地点差异仍保留在事件记述。',
-  `事件背景` text COMMENT '整理后的事件背景说明，不能替代原始文献证据。',
-  `事件类型` varchar(50) DEFAULT NULL COMMENT '历史事件类别；可根据需求细化，不能据此确定事件唯一性。',
-  `事件内容` text COMMENT '经考证归纳的现实事件内容，与“记载·原文内容”区分。',
-  PRIMARY KEY (`事件名称`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='历史事件';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `historical_events`
@@ -582,26 +141,9 @@ CREATE TABLE `historical_events` (
 
 LOCK TABLES `historical_events` WRITE;
 /*!40000 ALTER TABLE `historical_events` DISABLE KEYS */;
-INSERT INTO `historical_events` VALUES ('《世说新语》历代刊刻','南宋至明末清初','严州、常熟','《世说新语》自成书后长期以抄本流传，宋代始有刻本，明清书坊续有刊刻。','版本刊刻','南宋绍兴八年董弅主持刊刻《世说新语》，为现存重要早期刻本；明末毛晋汲古阁续加刊刻，推动该书在士人间的流通。'),('《史记》三家注的汇编与合刻','南朝宋至南宋庆元间','建安（今福建建瓯）','《史记》成书后，历代学者先后为之作注，形成集解、索隐、正义三种注释系统，长期以单注本分别流传。','学术注释','裴骃撰《集解》，司马贞撰《索隐》，张守节撰《正义》；南宋庆元间黄善夫家塾将三家注合刻于一书，三家注本由此定型并广泛流传。'),('《天工开物》刊行','明崇祯十年（1637）','江西奉新、南昌等地','宋应星整理农业与手工业生产技术并刊行著作。','科技出版','《天工开物》成为研究明代生产技术的重要文献。'),('《文选》宋清两刻与覆刻','南宋淳熙八年至清嘉庆十四年','池州、江宁','《文选》成书后注本众多，宋代尤袤刻本以精善著称，清代学者多重其版本价值。','版本刊刻','南宋淳熙八年尤袤刻《文选》于池州；清嘉庆十四年胡克家覆刻尤袤本，并附《考异》，成为通行善本。'),('《论语》文本传承与历代注释','战国至清代（长期传承）','多地','孔门言说经弟子记录整理，后世注家不断解释、校勘与刊刻。','经典传承','文本形成与注释具有长期、多阶段特征，不应归为单一作者的一次性创作。'),('刘义庆组织编撰《世说新语》','南朝宋时期','建康（今江苏南京）','刘义庆及其文学团队整理汉末至东晋人物言行故事。','文学编纂','形成志人笔记的重要文本。'),('安史之乱','755—763年','范阳、洛阳、长安及中原地区','安禄山、史思明发动叛乱，唐廷长期应对，社会与经济遭受重大影响。','叛乱','唐朝由盛转衰的重要历史事件。'),('李时珍编纂《本草纲目》','明嘉靖至万历年间','湖广蕲州（今湖北蕲春）','李时珍长期搜集本草资料、实地考察并整理药物知识。','学术编纂','形成系统性药物学著作。'),('李昉等奉敕编纂《太平广记》','北宋太平兴国年间','北宋都城开封（今河南开封）','李昉等奉敕组织编纂分类故事总集。','文献编纂','保存大量古代小说与传说材料。'),('沈括撰述《梦溪笔谈》','北宋晚年','润州梦溪园（今江苏镇江）','沈括将科学观察、工程经验、历史掌故等内容整理为笔记。','学术著述','形成多门类知识汇编。'),('王安石变法','熙宁二年起（1069年起）','北宋都城开封及诸路州县','北宋政府围绕财政、军政与社会治理推行一系列新法。','政治改革','新法推行引发朝廷内外持续争论。'),('秦始皇统一六国','前230—前221年','秦地及六国疆域','秦王政先后发动兼并战争，结束战国诸侯长期分立局面。','统一战争','秦完成对六国的兼并，建立统一的中央集权国家。'),('萧统编纂《文选》','南朝梁时期','建康（今江苏南京）','萧统主持选录前代诗赋、诏册、书论等作品。','文学编纂','形成中国古代重要文学总集。'),('赤壁之战','建安十三年（208）','长江赤壁一带（今湖北赤壁市西北）','曹操南下与孙权、刘备方面的军事力量发生冲突。','战争','赤壁之战改变了三国鼎立格局的形成进程。'),('郦道元撰注《水经注》','北魏时期','北方诸水系及沿岸地区','郦道元以水道为纲，对河流源流、地理沿革与沿岸遗迹作系统注释。','地理著述','形成重要的历史地理文献。');
+INSERT INTO `historical_events` VALUES ('《世说新语》历代刊刻','南宋至明末清初',1130,'严州、常熟','《世说新语》自成书后长期以抄本流传，宋代始有刻本，明清书坊续有刊刻。','版本刊刻','南宋绍兴八年董弅主持刊刻《世说新语》，为现存重要早期刻本；明末毛晋汲古阁续加刊刻，推动该书在士人间的流通。'),('《史记》三家注的汇编与合刻','南朝宋至南宋庆元间',440,'建安（今福建建瓯）','《史记》成书后，历代学者先后为之作注，形成集解、索隐、正义三种注释系统，长期以单注本分别流传。','学术注释','裴骃撰《集解》，司马贞撰《索隐》，张守节撰《正义》；南宋庆元间黄善夫家塾将三家注合刻于一书，三家注本由此定型并广泛流传。'),('《天工开物》刊行','明崇祯十年（1637）',1637,'江西奉新、南昌等地','宋应星整理农业与手工业生产技术并刊行著作。','科技出版','《天工开物》成为研究明代生产技术的重要文献。'),('《文选》宋清两刻与覆刻','南宋淳熙八年至清嘉庆十四年',1181,'池州、江宁','《文选》成书后注本众多，宋代尤袤刻本以精善著称，清代学者多重其版本价值。','版本刊刻','南宋淳熙八年尤袤刻《文选》于池州；清嘉庆十四年胡克家覆刻尤袤本，并附《考异》，成为通行善本。'),('《论语》文本传承与历代注释','战国至清代（长期传承）',-475,'多地','孔门言说经弟子记录整理，后世注家不断解释、校勘与刊刻。','经典传承','文本形成与注释具有长期、多阶段特征，不应归为单一作者的一次性创作。'),('刘义庆组织编撰《世说新语》','南朝宋时期',440,'建康（今江苏南京）','刘义庆及其文学团队整理汉末至东晋人物言行故事。','文学编纂','形成志人笔记的重要文本。'),('安史之乱','755—763年',755,'范阳、洛阳、长安及中原地区','安禄山、史思明发动叛乱，唐廷长期应对，社会与经济遭受重大影响。','叛乱','唐朝由盛转衰的重要历史事件。'),('李时珍编纂《本草纲目》','明嘉靖至万历年间',1552,'湖广蕲州（今湖北蕲春）','李时珍长期搜集本草资料、实地考察并整理药物知识。','学术编纂','形成系统性药物学著作。'),('李昉等奉敕编纂《太平广记》','北宋太平兴国年间',977,'北宋都城开封（今河南开封）','李昉等奉敕组织编纂分类故事总集。','文献编纂','保存大量古代小说与传说材料。'),('沈括撰述《梦溪笔谈》','北宋晚年',1086,'润州梦溪园（今江苏镇江）','沈括将科学观察、工程经验、历史掌故等内容整理为笔记。','学术著述','形成多门类知识汇编。'),('王安石变法','熙宁二年起（1069年起）',1069,'北宋都城开封及诸路州县','北宋政府围绕财政、军政与社会治理推行一系列新法。','政治改革','新法推行引发朝廷内外持续争论。'),('秦始皇统一六国','前230—前221年',-230,'秦地及六国疆域','秦王政先后发动兼并战争，结束战国诸侯长期分立局面。','统一战争','秦完成对六国的兼并，建立统一的中央集权国家。'),('萧统编纂《文选》','南朝梁时期',526,'建康（今江苏南京）','萧统主持选录前代诗赋、诏册、书论等作品。','文学编纂','形成中国古代重要文学总集。'),('赤壁之战','建安十三年（208）',208,'长江赤壁一带（今湖北赤壁市西北）','曹操南下与孙权、刘备方面的军事力量发生冲突。','战争','赤壁之战改变了三国鼎立格局的形成进程。'),('郦道元撰注《水经注》','北魏时期',515,'北方诸水系及沿岸地区','郦道元以水道为纲，对河流源流、地理沿革与沿岸遗迹作系统注释。','地理著述','形成重要的历史地理文献。');
 /*!40000 ALTER TABLE `historical_events` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `historical_person_aliases`
---
-
-DROP TABLE IF EXISTS `historical_person_aliases`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `historical_person_aliases` (
-  `人物著录号` varchar(40) NOT NULL COMMENT '稳定人物著录标识，允许不同历史人物同名。',
-  `名号` varchar(100) NOT NULL COMMENT '一个具体的字、号、别名、异体字、室名或谥号；同一人可多条。',
-  `名号类型` varchar(20) NOT NULL COMMENT '取值：字、号、别名、异体字、室名、谥号、其他；为复合主键组成字段，不得为空。',
-  PRIMARY KEY (`人物著录号`,`名号`,`名号类型`),
-  CONSTRAINT `fk_historical_person_aliases_历史人物` FOREIGN KEY (`人物著录号`) REFERENCES `historical_persons` (`人物著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_historical_person_aliases_名号类型` CHECK ((`名号类型` in (_utf8mb4'字',_utf8mb4'号',_utf8mb4'别名',_utf8mb4'异体字',_utf8mb4'室名',_utf8mb4'谥号',_utf8mb4'其他')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='历史人物名号';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `historical_person_aliases`
@@ -609,27 +151,9 @@ CREATE TABLE `historical_person_aliases` (
 
 LOCK TABLES `historical_person_aliases` WRITE;
 /*!40000 ALTER TABLE `historical_person_aliases` DISABLE KEYS */;
-INSERT INTO `historical_person_aliases` VALUES ('HP001','太史公','其他'),('HP001','太史公','别名'),('HP001','子长','字'),('HP002','龙驹','字'),('HP003','子正','字'),('HP005','君实','字'),('HP005','文正','谥号'),('HP005','迂叟','号'),('HP006','梅涧','号'),('HP007','东璧','字'),('HP007','李時珍','异体字'),('HP007','濒湖','号'),('HP008','长庚','字'),('HP009','存中','字'),('HP010','善长','字'),('HP011','季伯','字'),('HP012','德施','字'),('HP012','昭明','谥号'),('HP013','明远','字'),('HP014','仲尼','字'),('HP014','孔丘','别名'),('HP015','平叔','字'),('HP016','元晦','字'),('HP016','文','谥号'),('HP016','晦庵','号'),('HP017','伯元','字'),('HP017','揅经室','室名'),('HP017','芸台','号'),('HP019','子晋','字'),('HP019','汲古阁','室名'),('HP019','潜在','号'),('HP020','郁仪','字'),('HP021','令升','字'),('HP022','占蒙','字'),('HP022','果泉','号'),('HP023','十山','号'),('HP023','守教','字'),('HP024','秦始皇','别名'),('HP025','通古','字'),('HP026','孟德','字'),('HP027','公瑾','字'),('HP028','卧龙','号'),('HP028','孔明','字'),('HP029','李隆基','别名'),('HP030','轧荦山','别名'),('HP031','介甫','字'),('HP031','半山','号'),('HP031','文','谥号'),('HP032','仲举','字'),('HP033','张果老','别名'),('HP034','公覆','字'),('HP035','令伯','字'),('HP035','李虔','别名'),('HP036','玄邃','字'),('HP038','元美','字'),('HP038','凤洲','号'),('HP040','日用','字'),('HP041','史窣干','别名'),('HP042','子仪','字'),('HP042','忠武','谥号'),('HP042','汾阳郡王','别名'),('HP042','郭汾阳','别名'),('HP043','宋神宗','别名'),('HP043','英文烈武圣孝皇帝','谥号'),('HP044','武成侯','别名'),('HP045','通武侯','别名'),('HP046','昭烈皇帝','谥号'),('HP046','玄德','字'),('HP047','仲谋','字'),('HP047','大皇帝','谥号'),('HP048','刘冉','别名'),('HP049','延之','字'),('HP049','文简','谥号'),('HP049','遂初居士','号');
+INSERT INTO `historical_person_aliases` VALUES ('HP001','太史公','其他'),('HP001','太史公','别名'),('HP001','子长','字'),('HP002','龙驹','字'),('HP003','子正','字'),('HP005','君实','字'),('HP005','文正','谥号'),('HP005','迂叟','号'),('HP006','梅涧','号'),('HP006','身之','字'),('HP007','东璧','字'),('HP007','李時珍','异体字'),('HP007','濒湖','号'),('HP008','长庚','字'),('HP009','存中','字'),('HP010','善长','字'),('HP011','季伯','字'),('HP012','德施','字'),('HP012','昭明','谥号'),('HP013','明远','字'),('HP014','仲尼','字'),('HP014','孔丘','别名'),('HP015','平叔','字'),('HP016','元晦','字'),('HP016','文','谥号'),('HP016','晦庵','号'),('HP017','伯元','字'),('HP017','揅经室','室名'),('HP017','芸台','号'),('HP019','子晋','字'),('HP019','汲古阁','室名'),('HP019','潜在','号'),('HP020','郁仪','字'),('HP021','令升','字'),('HP022','占蒙','字'),('HP022','果泉','号'),('HP023','十山','号'),('HP023','守教','字'),('HP024','秦始皇','别名'),('HP025','通古','字'),('HP026','孟德','字'),('HP027','公瑾','字'),('HP028','卧龙','号'),('HP028','孔明','字'),('HP029','李隆基','别名'),('HP030','轧荦山','别名'),('HP031','介甫','字'),('HP031','半山','号'),('HP031','文','谥号'),('HP032','仲举','字'),('HP033','张果老','别名'),('HP034','公覆','字'),('HP035','令伯','字'),('HP035','李虔','别名'),('HP036','玄邃','字'),('HP037','伯聚','字'),('HP038','元美','字'),('HP038','凤洲','号'),('HP040','日用','字'),('HP041','史窣干','别名'),('HP042','子仪','字'),('HP042','忠武','谥号'),('HP042','汾阳郡王','别名'),('HP042','郭汾阳','别名'),('HP043','宋神宗','别名'),('HP043','英文烈武圣孝皇帝','谥号'),('HP044','武成侯','别名'),('HP045','通武侯','别名'),('HP046','昭烈皇帝','谥号'),('HP046','玄德','字'),('HP047','仲谋','字'),('HP047','大皇帝','谥号'),('HP048','刘冉','别名'),('HP049','延之','字'),('HP049','文简','谥号'),('HP049','遂初居士','号');
 /*!40000 ALTER TABLE `historical_person_aliases` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `historical_persons`
---
-
-DROP TABLE IF EXISTS `historical_persons`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `historical_persons` (
-  `人物著录号` varchar(40) NOT NULL COMMENT '稳定人物著录标识，允许不同历史人物同名。',
-  `正名` varchar(100) DEFAULT NULL COMMENT '历史人物的规范名称，不能设 UNIQUE；来源不确切时可空。',
-  `朝代` varchar(40) DEFAULT NULL COMMENT '人物所属朝代或主要活动时期，可为约略文字。',
-  `生卒年代` varchar(80) DEFAULT NULL COMMENT '出生与卒年的文本范围，如“约1560—1620”“生卒未详”；未知时优先留空。',
-  `籍贯` varchar(150) DEFAULT NULL COMMENT '古地名原文或规范地名，来源待核实可空。',
-  `身份` varchar(100) DEFAULT NULL COMMENT '职业、官职或其他身份概述，允许缺失。',
-  PRIMARY KEY (`人物著录号`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='历史人物';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `historical_persons`
@@ -642,29 +166,6 @@ INSERT INTO `historical_persons` VALUES ('HP001','司马迁','西汉','约前145
 UNLOCK TABLES;
 
 --
--- Table structure for table `person_correspondences`
---
-
-DROP TABLE IF EXISTS `person_correspondences`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `person_correspondences` (
-  `人物著录号` varchar(40) NOT NULL COMMENT '稳定人物著录标识，允许不同历史人物同名。',
-  `文本人物著录号` varchar(40) NOT NULL COMMENT '文本人物对象的稳定著录号，不强行以原文称谓唯一标识。',
-  `对应判断` varchar(16) NOT NULL COMMENT '取值：同一、不同、待定；仅表示对应研究判断，不按姓名自动确认。',
-  `核定状态` varchar(16) NOT NULL COMMENT '关系的考证状态；取值：待考、核验中、已确认、存疑、已否定。',
-  `依据摘要` text COMMENT '判断人物/事件对应关系的证据摘要，尽量指向可核查的文献。',
-  PRIMARY KEY (`人物著录号`,`文本人物著录号`),
-  KEY `fk_person_correspondences_文本人物` (`文本人物著录号`),
-  CONSTRAINT `fk_person_correspondences_历史人物` FOREIGN KEY (`人物著录号`) REFERENCES `historical_persons` (`人物著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_person_correspondences_文本人物` FOREIGN KEY (`文本人物著录号`) REFERENCES `textual_persons` (`文本人物著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_person_correspondences_依据` CHECK (((`核定状态` <> _utf8mb4'已确认') or ((`依据摘要` is not null) and (char_length(trim(`依据摘要`)) > 0)))),
-  CONSTRAINT `chk_person_correspondences_对应判断` CHECK ((`对应判断` in (_utf8mb4'同一',_utf8mb4'不同',_utf8mb4'待定'))),
-  CONSTRAINT `chk_person_correspondences_核定状态` CHECK ((`核定状态` in (_utf8mb4'待考',_utf8mb4'核验中',_utf8mb4'已确认',_utf8mb4'存疑',_utf8mb4'已否定')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='人物对应';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `person_correspondences`
 --
 
@@ -673,28 +174,6 @@ LOCK TABLES `person_correspondences` WRITE;
 INSERT INTO `person_correspondences` VALUES ('HP001','TP003','同一','已确认','《史记·太史公自序》及《史记》传统著录可核对司马迁与“太史公”身份。'),('HP005','TP010','同一','已确认','《资治通鉴进书表》与《宋史·司马光传》可作为人物身份核验线索。'),('HP007','TP011','同一','已确认','《本草纲目》书前序文及明代相关书目可作为李时珍著述身份核验线索。'),('HP008','TP012','同一','核验中','《天工开物》自序自署“奉新宋应星”，与本段称谓相符。'),('HP009','TP013','同一','核验中','《梦溪笔谈》自序署名沈括，与本段文字相符。'),('HP010','TP014','同一','核验中','《水经注》序例自述作注之意，与本段文字相符。'),('HP011','TP015','同一','核验中','《宋书·宗室传》记刘义庆纂辑《世说》，与本段文字相符。'),('HP012','TP017','同一','核验中','《梁书·昭明太子传》记其编选诗文，与本段“萧统”称谓相符。'),('HP013','TP018','同一','核验中','《太平广记》卷首衔名题“李昉等”，与本段文字相符。'),('HP014','TP020','同一','核验中','《论语·学而》为孔门记录，本段“子”指孔子，属传统对应，非文本直署其名。'),('HP014','TP021','不同','已确认','《三国志·魏书·何晏传》所见何晏为曹魏人物，与春秋时期孔子时代不同，二者不是同一人物。'),('HP015','TP021','同一','核验中','《论语集解》题何晏撰，与本段注家身份相符。'),('HP016','TP022','同一','核验中','《论语集注》题朱熹撰，与本段注家身份相符。'),('HP017','TP023','同一','核验中','阮元校刻《十三经注疏》本《论语》，与本段校刻者身份相符。'),('HP024','TP001','同一','已确认','《史记·秦始皇本纪》以秦王政叙述统一进程；此处只确认秦王政与秦始皇为同一人物。'),('HP025','TP002','同一','核验中','《史记·李斯列传》载其由楚入秦、官至廷尉，与本段“廷尉斯”之称相符。'),('HP026','TP004','同一','已确认','《三国志·魏书·武帝纪》可核对曹操的身份、年代与主要事迹。'),('HP027','TP005','同一','核验中','《三国志·吴书·周瑜传》记其以中护军与程普共破曹公于赤壁。'),('HP029','TP007','同一','核验中','《旧唐书·玄宗本纪》所载在位年岁与本段“唐玄宗”称谓相符。'),('HP030','TP008','同一','核验中','《旧唐书·安禄山传》记其范阳起兵事，与本段文字相符。'),('HP031','TP009','同一','核验中','《宋史·王安石传》记熙宁新法始末，与本段文字相符。'),('HP032','TP016','同一','核验中','《后汉书·陈蕃传》记其“登车揽辔，有澄清天下之志”，与本段文字逐字相合。'),('HP033','TP019','待定','待考','故事中的张果形象与历史人物张果是否同一，尚缺乏足够证据，不作同一认定。'),('HP034','TP024','同一','核验中','《三国志·吴书·黄盖传》记其为周瑜部将，与本段文字相符。'),('HP035','TP025','同一','存疑','《陈情表》自称“臣密”，与《晋书·李密传》字令伯者相合；然文本未标时代，仍待复核。'),('HP036','TP025','不同','已确认','隋末李密字玄邃，卒于唐武德元年，时代与《陈情表》所叙不合，非同一人。');
 /*!40000 ALTER TABLE `person_correspondences` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `person_occurrences`
---
-
-DROP TABLE IF EXISTS `person_occurrences`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `person_occurrences` (
-  `文本人物著录号` varchar(40) NOT NULL COMMENT '文本人物对象的稳定著录号，不强行以原文称谓唯一标识。',
-  `记载著录号` varchar(40) NOT NULL COMMENT '标识文本人物的本次出现位于哪一条记载。',
-  `出现序号` int NOT NULL COMMENT '同一文本人物、同一条记载中的出现序号，正整数。',
-  `当次称谓` varchar(160) DEFAULT NULL COMMENT '该次原文出现的称呼，不与文本人物规范称谓强行一致。',
-  `当次角色` varchar(80) DEFAULT NULL COMMENT '文本人物在该次记载中的叙述角色。',
-  `文本位置说明` varchar(180) DEFAULT NULL COMMENT '原文中段落或语句的位置描述，可与页叶出处结合。',
-  PRIMARY KEY (`文本人物著录号`,`记载著录号`,`出现序号`),
-  KEY `fk_person_occurrences_记载` (`记载著录号`),
-  CONSTRAINT `fk_person_occurrences_文本人物` FOREIGN KEY (`文本人物著录号`) REFERENCES `textual_persons` (`文本人物著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_person_occurrences_记载` FOREIGN KEY (`记载著录号`) REFERENCES `records` (`记载著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_person_occurrences_出现序号` CHECK ((`出现序号` > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='人物出现';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `person_occurrences`
@@ -707,30 +186,6 @@ INSERT INTO `person_occurrences` VALUES ('TP001','R001',1,'秦王','统一战争
 UNLOCK TABLES;
 
 --
--- Table structure for table `record_edition_sources`
---
-
-DROP TABLE IF EXISTS `record_edition_sources`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `record_edition_sources` (
-  `记载著录号` varchar(40) NOT NULL COMMENT '需要定位具体出处的原始记载。',
-  `古籍编号` varchar(40) NOT NULL COMMENT '全库唯一、稳定的古籍著录标识；不以可能重复的书名识别作品。',
-  `版本名称` varchar(160) NOT NULL COMMENT '只要求在所属古籍中唯一，和古籍编号一起确定具体版本。',
-  `定位序号` int NOT NULL COMMENT '相同记载与同一版本/卷册组合内的定位序号，正整数。',
-  `起始页叶` varchar(40) DEFAULT NULL COMMENT '页码或叶码起点，可写“卷上十叶a”“第12页”等，不限整数；未知可空。',
-  `结束页叶` varchar(40) DEFAULT NULL COMMENT '页码或叶码终点，可不填；填写时与起点采用一致的编号体例。',
-  `位置类型` varchar(30) DEFAULT NULL COMMENT '取值：正文、序跋、目录、注文、附录、其他，标明出处所属的文献位置。',
-  PRIMARY KEY (`记载著录号`,`古籍编号`,`版本名称`,`定位序号`),
-  KEY `fk_record_edition_sources_版本` (`古籍编号`,`版本名称`),
-  CONSTRAINT `fk_record_edition_sources_版本` FOREIGN KEY (`古籍编号`, `版本名称`) REFERENCES `editions` (`古籍编号`, `版本名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_record_edition_sources_记载` FOREIGN KEY (`记载著录号`) REFERENCES `records` (`记载著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_record_edition_sources_位置类型` CHECK (((`位置类型` is null) or (`位置类型` in (_utf8mb4'正文',_utf8mb4'序跋',_utf8mb4'目录',_utf8mb4'注文',_utf8mb4'附录',_utf8mb4'其他')))),
-  CONSTRAINT `chk_record_edition_sources_定位序号` CHECK ((`定位序号` > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='记载版本出处';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `record_edition_sources`
 --
 
@@ -739,83 +194,6 @@ LOCK TABLES `record_edition_sources` WRITE;
 INSERT INTO `record_edition_sources` VALUES ('R002','AB001','中华书局1959年点校本',1,'第1页','第2页','序跋'),('R005','AB002','中华书局1956年点校本',1,'第5160页','第5163页','其他'),('R007','AB003','人民卫生出版社整理本',1,'第186页','第188页','正文'),('R008','AB004','崇祯十年初刊本',1,'序第一叶a','序第二叶b','序跋'),('R009','AB004','上海古籍出版社整理本',1,'第32页','第35页','正文'),('R011','AB005','中华书局校证本',1,'第468页','第470页','正文'),('R013','AB006','中华书局《水经注校证》',1,'第798页','第801页','正文'),('R014','AB007','南宋绍兴八年董弅刻本',1,'卷下第三十叶a','卷下第三十一叶b','其他'),('R016','AB008','上海古籍出版社《文选》标点本',1,'第1页','第3页','序跋'),('R017','AB008','上海古籍出版社《文选》标点本',1,'第1页','第6页','目录'),('R018','AB009','明嘉靖四十五年谈恺刻本',1,'序第一叶a','序第二叶b','其他'),('R019','AB009','清抄本',1,NULL,NULL,'正文'),('R021','AB010','清阮元刻十三经注疏本',1,'第2457页','第2460页','其他'),('R022','AB009','清抄本',1,NULL,NULL,'其他');
 /*!40000 ALTER TABLE `record_edition_sources` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_record_edition_sources_bi` BEFORE INSERT ON `record_edition_sources` FOR EACH ROW BEGIN
-    IF EXISTS (
-        SELECT 1
-        FROM `record_volume_sources` AS r
-        WHERE r.`记载著录号` = NEW.`记载著录号`
-          AND r.`古籍编号` = NEW.`古籍编号`
-          AND r.`版本名称` = NEW.`版本名称`
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT =
-        'C04违约：该记载在此版本已有卷册级出处，不应重复登记版本级出处';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_record_edition_sources_bu` BEFORE UPDATE ON `record_edition_sources` FOR EACH ROW BEGIN
-    IF EXISTS (
-        SELECT 1
-        FROM `record_volume_sources` AS r
-        WHERE r.`记载著录号` = NEW.`记载著录号`
-          AND r.`古籍编号` = NEW.`古籍编号`
-          AND r.`版本名称` = NEW.`版本名称`
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT =
-        'C04违约：该记载在此版本已有卷册级出处，不应重复登记版本级出处';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-
---
--- Table structure for table `record_interpretations`
---
-
-DROP TABLE IF EXISTS `record_interpretations`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `record_interpretations` (
-  `记载著录号` varchar(40) NOT NULL COMMENT '对应被研究解读的原始记载。',
-  `解读序号` int NOT NULL COMMENT '同一条记载内从1开始的正整数；用于允许多位研究者或多条不同解释。',
-  `研究者署名` varchar(120) DEFAULT NULL COMMENT '发表解读的研究者或署名；未署名可空。',
-  `发表出处` varchar(300) DEFAULT NULL COMMENT '文献、论文或其他可追踪的解释来源；未知时空。',
-  `发表年份` varchar(40) DEFAULT NULL COMMENT '研究解释的发表年原样表达；约略可用文本，未知为空。',
-  `解读内容` text NOT NULL COMMENT '研究者对原文记载的分析、释义或学术观点，属于必填内容，不能为空或仅有空白字符；不得写作已核实的历史事实。',
-  `核验状态` varchar(16) NOT NULL COMMENT '研究解读的核验流程；取值：未核验、核验中、已核验、存疑。',
-  PRIMARY KEY (`记载著录号`,`解读序号`),
-  CONSTRAINT `fk_record_interpretations_记载` FOREIGN KEY (`记载著录号`) REFERENCES `records` (`记载著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_record_interpretations_核验状态` CHECK ((`核验状态` in (_utf8mb4'未核验',_utf8mb4'核验中',_utf8mb4'已核验',_utf8mb4'存疑'))),
-  CONSTRAINT `chk_record_interpretations_解读内容` CHECK (regexp_like(`解读内容`,_utf8mb4'[^[:space:]]')),
-  CONSTRAINT `chk_record_interpretations_解读序号` CHECK ((`解读序号` > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='记载解读';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `record_interpretations`
@@ -828,31 +206,6 @@ INSERT INTO `record_interpretations` VALUES ('R001',1,'沈书禾','《古籍数�
 UNLOCK TABLES;
 
 --
--- Table structure for table `record_volume_sources`
---
-
-DROP TABLE IF EXISTS `record_volume_sources`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `record_volume_sources` (
-  `记载著录号` varchar(40) NOT NULL COMMENT '需要定位具体卷册出处的原始记载。',
-  `古籍编号` varchar(40) NOT NULL COMMENT '全库唯一、稳定的古籍著录标识；不以可能重复的书名识别作品。',
-  `版本名称` varchar(160) NOT NULL COMMENT '只要求在所属古籍中唯一，和古籍编号一起确定具体版本。',
-  `卷次` varchar(40) NOT NULL COMMENT '卷次或卷册标识，如“卷一”“卷末”；仅在同一版本内唯一，不应机械转成整数。',
-  `定位序号` int NOT NULL COMMENT '相同记载与同一版本/卷册组合内的定位序号，正整数。',
-  `起始页叶` varchar(40) DEFAULT NULL COMMENT '页码或叶码起点，可写“卷上十叶a”“第12页”等，不限整数；未知可空。',
-  `结束页叶` varchar(40) DEFAULT NULL COMMENT '页码或叶码终点，可不填；填写时与起点采用一致的编号体例。',
-  `位置类型` varchar(30) DEFAULT NULL COMMENT '取值：正文、序跋、目录、注文、附录、其他，标明出处所属的文献位置。',
-  PRIMARY KEY (`记载著录号`,`古籍编号`,`版本名称`,`卷次`,`定位序号`),
-  KEY `fk_record_volume_sources_卷册` (`古籍编号`,`版本名称`,`卷次`),
-  CONSTRAINT `fk_record_volume_sources_卷册` FOREIGN KEY (`古籍编号`, `版本名称`, `卷次`) REFERENCES `volumes` (`古籍编号`, `版本名称`, `卷次`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_record_volume_sources_记载` FOREIGN KEY (`记载著录号`) REFERENCES `records` (`记载著录号`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_record_volume_sources_位置类型` CHECK (((`位置类型` is null) or (`位置类型` in (_utf8mb4'正文',_utf8mb4'序跋',_utf8mb4'目录',_utf8mb4'注文',_utf8mb4'附录',_utf8mb4'其他')))),
-  CONSTRAINT `chk_record_volume_sources_定位序号` CHECK ((`定位序号` > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='记载卷册出处';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `record_volume_sources`
 --
 
@@ -861,78 +214,6 @@ LOCK TABLES `record_volume_sources` WRITE;
 INSERT INTO `record_volume_sources` VALUES ('R001','AB001','南宋庆元间建安黄善夫家塾刻三家注本','卷六',1,'第一叶a','第三叶b','正文'),('R003','AB002','元刊胡三省音注本','卷六十五',1,'第一叶a','第四叶a','正文'),('R003','AB002','宋刊本','卷六十五',2,'第三叶a','第四叶b','正文'),('R004','AB002','元刊胡三省音注本','卷二百一十七',1,'第一叶a','第三叶b','正文'),('R006','AB003','金陵初刻本','卷一',1,'第一叶a','第五叶b','正文'),('R010','AB005','明正统《道藏》本','卷二十四',1,NULL,NULL,'正文'),('R012','AB006','中华书局《水经注校证》','卷三十四',1,NULL,NULL,'正文'),('R015','AB007','中华书局校笺本','卷上',1,'第12页','第15页','正文'),('R020','AB010','宋蜀大字本','篇一',1,'第一叶a','第二叶b','正文');
 /*!40000 ALTER TABLE `record_volume_sources` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_record_volume_sources_bi` BEFORE INSERT ON `record_volume_sources` FOR EACH ROW BEGIN
-    IF EXISTS (
-        SELECT 1
-        FROM `record_edition_sources` AS r
-        WHERE r.`记载著录号` = NEW.`记载著录号`
-          AND r.`古籍编号` = NEW.`古籍编号`
-          AND r.`版本名称` = NEW.`版本名称`
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT =
-        'C04违约：该记载在此版本已有版本级出处，不应重复登记卷册级出处';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `trg_record_volume_sources_bu` BEFORE UPDATE ON `record_volume_sources` FOR EACH ROW BEGIN
-    IF EXISTS (
-        SELECT 1
-        FROM `record_edition_sources` AS r
-        WHERE r.`记载著录号` = NEW.`记载著录号`
-          AND r.`古籍编号` = NEW.`古籍编号`
-          AND r.`版本名称` = NEW.`版本名称`
-    ) THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT =
-        'C04违约：该记载在此版本已有版本级出处，不应重复登记卷册级出处';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-
---
--- Table structure for table `records`
---
-
-DROP TABLE IF EXISTS `records`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `records` (
-  `记载著录号` varchar(40) NOT NULL COMMENT '用于独立标识一条记载；即使原文相同或异文并存，也不能合并。',
-  `记载类型` varchar(32) DEFAULT NULL COMMENT '记载所属类别；取值：人物、事件、其他。',
-  `原文内容` text COMMENT '原文记载内容；仅有影像、尚未转写时可以为空，不用研究解释填充。',
-  `文本校验状态` varchar(16) NOT NULL DEFAULT '未校验' COMMENT '取值：未校验、校验中、已校验、存在疑误；默认“未校验”。',
-  PRIMARY KEY (`记载著录号`),
-  CONSTRAINT `chk_records_文本校验状态` CHECK ((`文本校验状态` in (_utf8mb4'未校验',_utf8mb4'校验中',_utf8mb4'已校验',_utf8mb4'存在疑误'))),
-  CONSTRAINT `chk_records_记载类型` CHECK (((`记载类型` is null) or (`记载类型` in (_utf8mb4'人物',_utf8mb4'事件',_utf8mb4'其他'))))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='记载';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `records`
@@ -945,21 +226,6 @@ INSERT INTO `records` VALUES ('R001','事件','二十六年，齐王建与其相
 UNLOCK TABLES;
 
 --
--- Table structure for table `repositories`
---
-
-DROP TABLE IF EXISTS `repositories`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `repositories` (
-  `藏所名称` varchar(160) NOT NULL COMMENT '藏所的规范名称，全库唯一且非空；不同机构应采用可区分的正式著录名称。',
-  `藏所类型` varchar(40) DEFAULT NULL COMMENT '如图书馆、档案馆、私人收藏、其他；允许待考不填。',
-  `所在地` varchar(200) DEFAULT NULL COMMENT '藏所所在地域文字，未详留空。',
-  PRIMARY KEY (`藏所名称`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='藏所';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `repositories`
 --
 
@@ -968,29 +234,6 @@ LOCK TABLES `repositories` WRITE;
 INSERT INTO `repositories` VALUES ('上海图书馆','图书馆','上海市徐汇区淮海中路1555号'),('北京大学图书馆','高校图书馆','北京市海淀区颐和园路5号'),('南京图书馆','图书馆','江苏省南京市玄武区中山东路189号'),('国家图书馆','图书馆','北京市海淀区中关村南大街33号'),('浙江图书馆','图书馆','浙江省杭州市西湖区曙光路73号');
 /*!40000 ALTER TABLE `repositories` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `resource_edition_coverage`
---
-
-DROP TABLE IF EXISTS `resource_edition_coverage`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `resource_edition_coverage` (
-  `资源名称` varchar(180) NOT NULL COMMENT '有覆盖范围的数字资源标识。',
-  `古籍编号` varchar(40) NOT NULL COMMENT '资源对应版本所属的古籍编号。',
-  `版本名称` varchar(160) NOT NULL COMMENT '只要求在所属古籍中唯一，和古籍编号一起确定具体版本。',
-  `覆盖序号` int NOT NULL COMMENT '资源与具体版本/卷册组合内的覆盖序号，正整数。',
-  `起始页叶` varchar(40) DEFAULT NULL COMMENT '页码或叶码起点，可写“卷上十叶a”“第12页”等，不限整数；未知可空。',
-  `结束页叶` varchar(40) DEFAULT NULL COMMENT '页码或叶码终点，可不填；填写时与起点采用一致的编号体例。',
-  `覆盖说明` text COMMENT '数字资源只覆盖部分范围、缺页或识别质量等说明。',
-  PRIMARY KEY (`资源名称`,`古籍编号`,`版本名称`,`覆盖序号`),
-  KEY `fk_resource_edition_coverage_版本` (`古籍编号`,`版本名称`),
-  CONSTRAINT `fk_resource_edition_coverage_数字资源` FOREIGN KEY (`资源名称`) REFERENCES `digital_resources` (`资源名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_resource_edition_coverage_版本` FOREIGN KEY (`古籍编号`, `版本名称`) REFERENCES `editions` (`古籍编号`, `版本名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_resource_edition_coverage_覆盖序号` CHECK ((`覆盖序号` > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='资源版本覆盖';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `resource_edition_coverage`
@@ -1003,30 +246,6 @@ INSERT INTO `resource_edition_coverage` VALUES ('《史记》中华书局点校�
 UNLOCK TABLES;
 
 --
--- Table structure for table `resource_volume_coverage`
---
-
-DROP TABLE IF EXISTS `resource_volume_coverage`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `resource_volume_coverage` (
-  `资源名称` varchar(180) NOT NULL COMMENT '与指定卷册发生覆盖关系的数字资源。',
-  `古籍编号` varchar(40) NOT NULL COMMENT '全库唯一、稳定的古籍著录标识；不以可能重复的书名识别作品。',
-  `版本名称` varchar(160) NOT NULL COMMENT '只要求在所属古籍中唯一，和古籍编号一起确定具体版本。',
-  `卷次` varchar(40) NOT NULL COMMENT '资源所覆盖的指定版本内的卷次。',
-  `覆盖序号` int NOT NULL COMMENT '资源与具体版本/卷册组合内的覆盖序号，正整数。',
-  `起始页叶` varchar(40) DEFAULT NULL COMMENT '页码或叶码起点，可写“卷上十叶a”“第12页”等，不限整数；未知可空。',
-  `结束页叶` varchar(40) DEFAULT NULL COMMENT '页码或叶码终点，可不填；填写时与起点采用一致的编号体例。',
-  `覆盖说明` text COMMENT '数字资源只覆盖部分范围、缺页或识别质量等说明。',
-  PRIMARY KEY (`资源名称`,`古籍编号`,`版本名称`,`卷次`,`覆盖序号`),
-  KEY `fk_resource_volume_coverage_卷册` (`古籍编号`,`版本名称`,`卷次`),
-  CONSTRAINT `fk_resource_volume_coverage_卷册` FOREIGN KEY (`古籍编号`, `版本名称`, `卷次`) REFERENCES `volumes` (`古籍编号`, `版本名称`, `卷次`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_resource_volume_coverage_数字资源` FOREIGN KEY (`资源名称`) REFERENCES `digital_resources` (`资源名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_resource_volume_coverage_覆盖序号` CHECK ((`覆盖序号` > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='资源卷册覆盖';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `resource_volume_coverage`
 --
 
@@ -1035,20 +254,6 @@ LOCK TABLES `resource_volume_coverage` WRITE;
 INSERT INTO `resource_volume_coverage` VALUES ('RES-AB001-IMG','AB001','南宋庆元间建安黄善夫家塾刻三家注本','卷一',1,'第一叶a','第二十四叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB001-IMG','AB001','南宋庆元间建安黄善夫家塾刻三家注本','卷六',2,'第一叶a','第三十二叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB001-TXT','AB001','中华书局1959年点校本','卷一百三十',2,'第41页','第85页','续前卷转录，页码接排。'),('RES-AB001-TXT','AB001','中华书局1959年点校本','卷六',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB002-IMG','AB002','宋刊本','卷一',1,'第一叶a','第二十八叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB002-IMG','AB002','宋刊本','卷六十五',2,'第一叶a','第二十四叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB002-TXT','AB002','中华书局1956年点校本','卷二百一十七',2,'第41页','第85页','续前卷转录，页码接排。'),('RES-AB002-TXT','AB002','中华书局1956年点校本','卷六十五',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB003-IMG','AB003','金陵初刻本','卷一',1,'第一叶a','第四十叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB003-IMG','AB003','金陵初刻本','卷三',2,'第一叶a','第二十八叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB003-TXT','AB003','人民卫生出版社整理本','卷三',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB003-TXT','AB003','人民卫生出版社整理本','卷五十二',2,'第41页','第85页','续前卷转录，页码接排。'),('RES-AB004-IMG','AB004','崇祯十年初刊本','卷一',1,'第一叶a','第十八叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB004-IMG','AB004','崇祯十年初刊本','卷七',2,'第一叶a','第二十六叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB004-TXT','AB004','上海古籍出版社整理本','卷七',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB004-TXT','AB004','上海古籍出版社整理本','卷十八',2,'第41页','第85页','续前卷转录，页码接排。'),('RES-AB005-IMG','AB005','元大德九年东山书院刻本','卷一',1,'第一叶a','第二十叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB005-IMG','AB005','元大德九年东山书院刻本','卷十七',2,'第一叶a','第三十二叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB005-TXT','AB005','中华书局校证本','卷二十六',2,'第41页','第85页','续前卷转录，页码接排。'),('RES-AB005-TXT','AB005','中华书局校证本','卷十七',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB006-IMG','AB006','南宋初期残宋本','卷一',1,'第一叶a','第二十二叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB006-IMG','AB006','南宋初期残宋本','卷二',2,'第一叶a','第三十四叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB006-TXT','AB006','中华书局《水经注校证》','卷三',2,'第41页','第85页','续前卷转录，页码接排。'),('RES-AB006-TXT','AB006','中华书局《水经注校证》','卷二',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB007-IMG','AB007','南宋绍兴八年董弅刻本','卷上',1,'第一叶a','第三十叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB007-IMG','AB007','南宋绍兴八年董弅刻本','卷中',2,'第一叶a','第三十六叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB007-TXT','AB007','中华书局校笺本','卷下',2,'第41页','第85页','续前卷转录，页码接排。'),('RES-AB007-TXT','AB007','中华书局校笺本','卷中',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB008-IMG','AB008','南宋淳熙八年尤袤刻本','卷一',1,'第一叶a','第四十六叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB008-IMG','AB008','南宋淳熙八年尤袤刻本','卷三十',2,'第一叶a','第三十八叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB008-TXT','AB008','上海古籍出版社《文选》标点本','卷三十',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB008-TXT','AB008','上海古籍出版社《文选》标点本','卷六十',2,'第41页','第85页','续前卷转录，页码接排。'),('RES-AB009-IMG','AB009','明嘉靖四十五年谈恺刻本','卷一',1,'第一叶a','第三十四叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB009-IMG','AB009','明嘉靖四十五年谈恺刻本','卷二百五十',2,'第一叶a','第二十叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB009-TXT','AB009','中华书局1961年点校本','卷二百五十',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB009-TXT','AB009','中华书局1961年点校本','卷五百',2,'第41页','第85页','续前卷转录，页码接排。'),('RES-AB010-IMG','AB010','宋蜀大字本','篇一',1,'第一叶a','第十四叶b','影像自卷端摄起，卷末有衬纸。'),('RES-AB010-IMG','AB010','宋蜀大字本','篇二',2,'第一叶a','第十二叶b','卷内个别叶有折痕，已平压后摄影。'),('RES-AB010-TXT','AB010','中华书局整理本','篇二',1,'第1页','第39页','据整理本正文转录，含校记；索引未录。'),('RES-AB010-TXT','AB010','中华书局整理本','篇二十',2,'第41页','第85页','续前卷转录，页码接排。');
 /*!40000 ALTER TABLE `resource_volume_coverage` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `textual_events`
---
-
-DROP TABLE IF EXISTS `textual_events`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `textual_events` (
-  `文本事件名称` varchar(200) NOT NULL COMMENT '文本事件的规范著录名称，全库唯一且非空；名称相同的原始事件描述仍须按文献语境核辨。',
-  `事件类型` varchar(50) DEFAULT NULL COMMENT '历史事件类别；可根据需求细化，不能据此确定事件唯一性。',
-  PRIMARY KEY (`文本事件名称`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='文本事件';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `textual_events`
@@ -1061,23 +266,6 @@ INSERT INTO `textual_events` VALUES ('TE001 秦并天下','统一战争记述'),
 UNLOCK TABLES;
 
 --
--- Table structure for table `textual_persons`
---
-
-DROP TABLE IF EXISTS `textual_persons`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `textual_persons` (
-  `文本人物著录号` varchar(40) NOT NULL COMMENT '文本人物对象的稳定著录号，不强行以原文称谓唯一标识。',
-  `规范称谓` varchar(160) DEFAULT NULL COMMENT '归并后的文献人物称谓；同名不自动认定为同一历史人物。',
-  `人物类别` varchar(40) DEFAULT NULL COMMENT '如真实人物称谓、泛称、存疑对象等，按项目口径统一。',
-  `身份描述` varchar(255) DEFAULT NULL COMMENT '文献对该人物身份的概述，未经核验不等同真实身份。',
-  `朝代描述` varchar(80) DEFAULT NULL COMMENT '文本所声称人物时代的表达，未确定可空。',
-  PRIMARY KEY (`文本人物著录号`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='文本人物';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
 -- Dumping data for table `textual_persons`
 --
 
@@ -1086,26 +274,6 @@ LOCK TABLES `textual_persons` WRITE;
 INSERT INTO `textual_persons` VALUES ('TP001','秦始皇','历史人物称谓','秦王政／秦始皇','秦'),('TP002','李斯','历史人物称谓','秦代政治人物','秦'),('TP003','司马迁','历史人物称谓','史家、著述者','西汉'),('TP004','曹操','历史人物称谓','东汉末年政治与军事人物','东汉末'),('TP005','周瑜','历史人物称谓','东吴军事人物','东汉末'),('TP007','唐玄宗','历史人物称谓','唐代皇帝','唐'),('TP008','安禄山','历史人物称谓','唐代将领','唐'),('TP009','王安石','历史人物称谓','北宋政治人物','北宋'),('TP010','司马光','历史人物称谓','北宋史家、政治人物','北宋'),('TP011','李时珍','历史人物称谓','明代医药学家','明'),('TP012','宋应星','历史人物称谓','明代科技著述者','明'),('TP013','沈括','历史人物称谓','北宋科学家','北宋'),('TP014','郦道元','历史人物称谓','北魏地理学家','北魏'),('TP015','刘义庆','历史人物称谓','南朝宋宗室、文学家','南朝宋'),('TP016','陈蕃','历史人物称谓','东汉官员','东汉'),('TP017','萧统','历史人物称谓','南朝梁文选编者','南朝梁'),('TP018','李昉','历史人物称谓','北宋文臣、编纂者','北宋'),('TP019','张果','传说人物称谓','故事中的张果形象；与历史人物是否同一待考','时代待考'),('TP020','孔子','历史人物称谓','儒家思想传统中的孔子','春秋'),('TP021','何晏','历史人物称谓','《论语集解》相关注家','曹魏'),('TP022','朱熹','历史人物称谓','《论语集注》相关注家','南宋'),('TP023','阮元','历史人物称谓','十三经注疏校刻相关人物','清'),('TP024','黄盖','历史人物称谓','东吴将领，周瑜部将','东汉末'),('TP025','李密','历史人物称谓','《陈情表》作者，文中自称“臣密”','西晋');
 /*!40000 ALTER TABLE `textual_persons` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `volumes`
---
-
-DROP TABLE IF EXISTS `volumes`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `volumes` (
-  `古籍编号` varchar(40) NOT NULL COMMENT '该卷册所属版本的古籍部分主键。',
-  `版本名称` varchar(160) NOT NULL COMMENT '与古籍编号一起标识所属版本。',
-  `卷次` varchar(40) NOT NULL COMMENT '卷次或卷册标识，如“卷一”“卷末”；仅在同一版本内唯一，不应机械转成整数。',
-  `卷名` varchar(120) DEFAULT NULL COMMENT '该版本内此卷的卷名，允许没有独立卷名。',
-  `存佚状态` varchar(16) DEFAULT NULL COMMENT '取值：存、佚、残、待考；无法判断时填“待考”。',
-  `缺失说明` text COMMENT '缺页、缺卷或残损的具体范围；完整卷可空。',
-  PRIMARY KEY (`古籍编号`,`版本名称`,`卷次`),
-  CONSTRAINT `fk_volumes_版本` FOREIGN KEY (`古籍编号`, `版本名称`) REFERENCES `editions` (`古籍编号`, `版本名称`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_volumes_存佚状态` CHECK (((`存佚状态` is null) or (`存佚状态` in (_utf8mb4'存',_utf8mb4'佚',_utf8mb4'残',_utf8mb4'待考'))))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='卷册';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Dumping data for table `volumes`
@@ -1126,4 +294,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-18  8:11:34
+-- Dump completed on 2026-12-19 18:28:30

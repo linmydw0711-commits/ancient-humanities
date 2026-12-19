@@ -381,6 +381,7 @@ DROP TABLE IF EXISTS `historical_events`;
 CREATE TABLE `historical_events` (
   `事件名称` varchar(200) NOT NULL COMMENT '历史事件的规范名称，全库唯一且非空，不以不同记载的异文分别命名同一历史事件。',
   `发生时间` varchar(120) DEFAULT NULL COMMENT '核验后的历史事件时间，可为年号或约略表达；未知时空。',
+  `排序纪年` int DEFAULT NULL COMMENT '事件起始公元纪年，公元前记为负数；供按时间排序使用，无明确纪年者留空。',
   `发生地点` varchar(180) DEFAULT NULL COMMENT '核验后的现实发生地点；不同记载的地点差异仍保留在事件记述。',
   `事件背景` text COMMENT '整理后的事件背景说明，不能替代原始文献证据。',
   `事件类型` varchar(50) DEFAULT NULL COMMENT '历史事件类别；可根据需求细化，不能据此确定事件唯一性。',

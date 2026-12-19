@@ -42,7 +42,8 @@ router.get(
       }
       const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
       const offset = (page - 1) * pageSize
-      const selectSql = `SELECT e.\`事件名称\` AS name, e.\`发生时间\` AS time, e.\`发生地点\` AS place, e.\`事件类型\` AS eventType,
+      const selectSql = `SELECT e.\`事件名称\` AS name, e.\`发生时间\` AS time, e.\`排序纪年\` AS sortYear,
+                  e.\`发生地点\` AS place, e.\`事件类型\` AS eventType,
                   (SELECT COUNT(DISTINCT p.\`人物著录号\`) FROM event_participations p WHERE p.\`事件名称\` = e.\`事件名称\`) AS participantCount
              FROM historical_events e ${whereSql}`
 

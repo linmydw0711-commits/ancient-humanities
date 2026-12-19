@@ -3,8 +3,10 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api.js'
 import Breadcrumb from '../components/Breadcrumb.vue'
+import CopyCitation from '../components/CopyCitation.vue'
 import NotFoundPanel from '../components/NotFoundPanel.vue'
 import StatusBadge from '../components/StatusBadge.vue'
+import { bookCitation } from '../utils/citation.js'
 import { coverInfo, coverUrl } from '../utils/covers.js'
 import { formatPages, formatTotalVolumes, truncate } from '../utils/format.js'
 
@@ -31,6 +33,7 @@ const book = computed(() => data.value?.book ?? null)
 const editions = computed(() => data.value?.editions ?? [])
 const responsibilities = computed(() => data.value?.responsibilities ?? [])
 const records = computed(() => data.value?.records ?? [])
+const citation = computed(() => bookCitation(book.value, responsibilities.value))
 
 const breadcrumb = computed(() => [
   { label: '首页', to: '/' },
@@ -183,6 +186,7 @@ function scrollTo(id) {
           <div class="detail-head__title-row">
             <h1>{{ book.title || '题名未著录' }}</h1>
             <span class="badge badge--info">{{ book.id }}</span>
+            <CopyCitation :text="citation" />
           </div>
           <div class="detail-head__meta">
             <span>文献类型：{{ book.type || '未详' }}</span>

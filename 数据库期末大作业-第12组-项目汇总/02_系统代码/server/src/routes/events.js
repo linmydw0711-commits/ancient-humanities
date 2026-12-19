@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { count, query, queryOne } from '../db.js'
 import { intParam, likeEscape, notFound, wrap } from '../http.js'
 import { getSourcesByRecordIds } from '../services/sources.js'
+import { byPinyin, compareEventByTime } from '../utils/sort.js'
 
 const router = Router()
 
@@ -19,6 +20,7 @@ router.get(
     const tab = req.query.tab === 'textual' ? 'textual' : 'historical'
     const q = String(req.query.q ?? '').trim()
     const type = String(req.query.type ?? '').trim()
+    const sort = String(req.query.sort ?? '').trim()
     const page = intParam(req.query.page, 1)
     const pageSize = 12
 
@@ -39,20 +41,28 @@ router.get(
         params.push(type)
       }
       const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
+      const offset = (page - 1) * pageSize
+      const selectSql = `SELECT e.\`事件名称\` AS name, e.\`发生时间\` AS time, e.\`排序纪年\` AS sortYear,
+                  e.\`发生地点\` AS place, e.\`事件类型\` AS eventType,
+                  (SELECT COUNT(DISTINCT p.\`人物著录号\`) FROM event_participations p WHERE p.\`事件名称\` = e.\`事件名称\`) AS participantCount
+             FROM historical_events e ${whereSql}`
+
+      /** 默认按事件名称；时间、拼音排序需先全量取出，再截取当前页 */
+      const loadRows = async () => {
+        if (sort === 'time' || sort === 'pinyin') {
+          const rows = await query(selectSql)
+          rows.sort(sort === 'time' ? compareEventByTime : (a, b) => byPinyin(a.name, b.name))
+          return rows.slice(offset, offset + pageSize)
+        }
+        return query(`${selectSql} ORDER BY e.\`事件名称\` LIMIT ? OFFSET ?`, [...params, pageSize, offset])
+      }
 
       const [total, types, rows] = await Promise.all([
         count(`SELECT COUNT(*) AS c FROM historical_events e ${whereSql}`, params),
         query(
           "SELECT DISTINCT `事件类型` AS value FROM historical_events WHERE `事件类型` IS NOT NULL AND `事件类型` <> '' ORDER BY `事件类型`",
         ),
-        query(
-          `SELECT e.\`事件名称\` AS name, e.\`发生时间\` AS time, e.\`发生地点\` AS place, e.\`事件类型\` AS eventType,
-                  (SELECT COUNT(DISTINCT p.\`人物著录号\`) FROM event_participations p WHERE p.\`事件名称\` = e.\`事件名称\`) AS participantCount
-             FROM historical_events e ${whereSql}
-            ORDER BY e.\`事件名称\`
-            LIMIT ? OFFSET ?`,
-          [...params, pageSize, (page - 1) * pageSize],
-        ),
+        loadRows(),
       ])
 
       res.json({
@@ -78,14 +88,8 @@ router.get(
       params.push(type)
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
-
-    const [total, types, rows] = await Promise.all([
-      count(`SELECT COUNT(*) AS c FROM textual_events t ${whereSql}`, params),
-      query(
-        "SELECT DISTINCT `事件类型` AS value FROM textual_events WHERE `事件类型` IS NOT NULL AND `事件类型` <> '' ORDER BY `事件类型`",
-      ),
-      query(
-        `SELECT t.\`文本事件名称\` AS name, t.\`事件类型\` AS eventType,
+    const offset = (page - 1) * pageSize
+    const selectSql = `SELECT t.\`文本事件名称\` AS name, t.\`事件类型\` AS eventType,
                 (SELECT COUNT(*) FROM event_mentions m WHERE m.\`文本事件名称\` = t.\`文本事件名称\`) AS mentionCount,
                 (SELECT LEFT(r.\`原文内容\`, 60)
                    FROM event_mentions m
@@ -93,11 +97,25 @@ router.get(
                   WHERE m.\`文本事件名称\` = t.\`文本事件名称\`
                   ORDER BY m.\`记载著录号\`, m.\`记述序号\`
                   LIMIT 1) AS snippet
-           FROM textual_events t ${whereSql}
-          ORDER BY t.\`文本事件名称\`
-          LIMIT ? OFFSET ?`,
-        [...params, pageSize, (page - 1) * pageSize],
+           FROM textual_events t ${whereSql}`
+
+    const loadRows = async () => {
+      if (sort === 'pinyin') {
+        const rows = await query(selectSql)
+        rows.sort((a, b) =>
+          byPinyin(splitTextualEventName(a.name).name, splitTextualEventName(b.name).name),
+        )
+        return rows.slice(offset, offset + pageSize)
+      }
+      return query(`${selectSql} ORDER BY t.\`文本事件名称\` LIMIT ? OFFSET ?`, [...params, pageSize, offset])
+    }
+
+    const [total, types, rows] = await Promise.all([
+      count(`SELECT COUNT(*) AS c FROM textual_events t ${whereSql}`, params),
+      query(
+        "SELECT DISTINCT `事件类型` AS value FROM textual_events WHERE `事件类型` IS NOT NULL AND `事件类型` <> '' ORDER BY `事件类型`",
       ),
+      loadRows(),
     ])
 
     res.json({

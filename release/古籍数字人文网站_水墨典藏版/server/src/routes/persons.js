@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { count, query, queryOne } from '../db.js'
 import { intParam, likeEscape, notFound, wrap } from '../http.js'
 import { getSourcesByRecordIds } from '../services/sources.js'
+import { byPinyin, comparePersonByDynasty, dynastyRank } from '../utils/sort.js'
 import { compareVolume } from '../utils/volume.js'
 
 const router = Router()
@@ -24,6 +25,7 @@ router.get(
     const dynasty = String(req.query.dynasty ?? '').trim()
     const identity = String(req.query.identity ?? '').trim()
     const category = String(req.query.category ?? '').trim()
+    const sort = String(req.query.sort ?? '').trim()
     const page = intParam(req.query.page, 1)
     const pageSize = 12
 
@@ -50,6 +52,20 @@ router.get(
         params.push(identity)
       }
       const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
+      const offset = (page - 1) * pageSize
+      const selectSql = `SELECT hp.\`人物著录号\` AS id, hp.\`正名\` AS name, hp.\`朝代\` AS dynasty,
+                  hp.\`生卒年代\` AS birthDeath, hp.\`籍贯\` AS hometown, hp.\`身份\` AS identity
+             FROM historical_persons hp ${whereSql}`
+
+      /** 默认按著录号；朝代、拼音排序需先全量取出，再截取当前页 */
+      const loadPeople = async () => {
+        if (sort === 'dynasty' || sort === 'pinyin') {
+          const rows = await query(selectSql)
+          rows.sort(sort === 'dynasty' ? comparePersonByDynasty : (a, b) => byPinyin(a.name, b.name))
+          return rows.slice(offset, offset + pageSize)
+        }
+        return query(`${selectSql} ORDER BY hp.\`人物著录号\` LIMIT ? OFFSET ?`, [...params, pageSize, offset])
+      }
 
       const [total, options, people] = await Promise.all([
         count(`SELECT COUNT(*) AS c FROM historical_persons hp ${whereSql}`, params),
@@ -61,14 +77,7 @@ router.get(
             "SELECT DISTINCT `身份` AS value FROM historical_persons WHERE `身份` IS NOT NULL AND `身份` <> '' ORDER BY `身份`",
           ),
         ]),
-        query(
-          `SELECT hp.\`人物著录号\` AS id, hp.\`正名\` AS name, hp.\`朝代\` AS dynasty,
-                  hp.\`生卒年代\` AS birthDeath, hp.\`籍贯\` AS hometown, hp.\`身份\` AS identity
-             FROM historical_persons hp ${whereSql}
-            ORDER BY hp.\`人物著录号\`
-            LIMIT ? OFFSET ?`,
-          [...params, pageSize, (page - 1) * pageSize],
-        ),
+        loadPeople(),
       ])
 
       const ids = people.map((item) => item.id)
@@ -122,14 +131,8 @@ router.get(
       params.push(category)
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
-
-    const [total, categories, people] = await Promise.all([
-      count(`SELECT COUNT(*) AS c FROM textual_persons tp ${whereSql}`, params),
-      query(
-        "SELECT DISTINCT `人物类别` AS value FROM textual_persons WHERE `人物类别` IS NOT NULL AND `人物类别` <> '' ORDER BY `人物类别`",
-      ),
-      query(
-        `SELECT tp.\`文本人物著录号\` AS id, tp.\`规范称谓\` AS name, tp.\`人物类别\` AS category,
+    const offset = (page - 1) * pageSize
+    const selectSql = `SELECT tp.\`文本人物著录号\` AS id, tp.\`规范称谓\` AS name, tp.\`人物类别\` AS category,
                 tp.\`身份描述\` AS identityDesc, tp.\`朝代描述\` AS dynastyDesc,
                 (SELECT COUNT(*) FROM person_occurrences o WHERE o.\`文本人物著录号\` = tp.\`文本人物著录号\`) AS occurrenceCount,
                 (SELECT LEFT(r.\`原文内容\`, 50)
@@ -138,11 +141,29 @@ router.get(
                   WHERE o.\`文本人物著录号\` = tp.\`文本人物著录号\`
                   ORDER BY o.\`记载著录号\`, o.\`出现序号\`
                   LIMIT 1) AS snippet
-           FROM textual_persons tp ${whereSql}
-          ORDER BY tp.\`文本人物著录号\`
-          LIMIT ? OFFSET ?`,
-        [...params, pageSize, (page - 1) * pageSize],
+           FROM textual_persons tp ${whereSql}`
+
+    const loadPeople = async () => {
+      if (sort === 'dynasty' || sort === 'pinyin') {
+        const rows = await query(selectSql)
+        rows.sort((a, b) => {
+          if (sort === 'dynasty') {
+            const rankDiff = dynastyRank(a.dynastyDesc) - dynastyRank(b.dynastyDesc)
+            if (rankDiff !== 0) return rankDiff
+          }
+          return byPinyin(a.name, b.name)
+        })
+        return rows.slice(offset, offset + pageSize)
+      }
+      return query(`${selectSql} ORDER BY tp.\`文本人物著录号\` LIMIT ? OFFSET ?`, [...params, pageSize, offset])
+    }
+
+    const [total, categories, people] = await Promise.all([
+      count(`SELECT COUNT(*) AS c FROM textual_persons tp ${whereSql}`, params),
+      query(
+        "SELECT DISTINCT `人物类别` AS value FROM textual_persons WHERE `人物类别` IS NOT NULL AND `人物类别` <> '' ORDER BY `人物类别`",
       ),
+      loadPeople(),
     ])
 
     const ids = people.map((item) => item.id)

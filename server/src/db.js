@@ -5,6 +5,7 @@ import mysql from 'mysql2/promise'
 import 'dotenv/config'
 
 const INIT_SQL = path.join(path.dirname(fileURLToPath(import.meta.url)), '../data/cloud_init.sql')
+const MIGRATION_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../data/migrations')
 
 const connectionOptions = {
   host: process.env.DB_HOST || process.env.MYSQLHOST || '127.0.0.1',
@@ -41,6 +42,30 @@ export async function ensureDatabase() {
     const sql = await readFile(INIT_SQL, 'utf8')
     await conn.query(sql)
     console.log('[server] 空数据库已自动完成建表与数据导入')
+  } finally {
+    await conn.end()
+  }
+}
+
+/**
+ * 已上线库的结构与数据补丁：每次启动执行，语句本身幂等
+ * 001 新增“排序纪年”列（列已存在则跳过，避免 ALTER 报错）
+ * 002 补充人物关联数据（INSERT IGNORE，主键覆盖，可重复执行）
+ */
+export async function ensureSchema() {
+  const conn = await mysql.createConnection({ ...connectionOptions, multipleStatements: true })
+  try {
+    const [columns] = await conn.query(
+      `SELECT COUNT(*) AS total FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'historical_events' AND COLUMN_NAME = '排序纪年'`,
+    )
+    if (Number(columns[0].total) === 0) {
+      await conn.query(await readFile(path.join(MIGRATION_DIR, '001_event_sort_year.sql'), 'utf8'))
+      console.log('[server] 已为 historical_events 增加排序纪年列并回填')
+    }
+    await conn.query(await readFile(path.join(MIGRATION_DIR, '002_person_enrichment.sql'), 'utf8'))
+  } catch (err) {
+    console.error('[server] 数据库补丁执行失败：', err.message)
   } finally {
     await conn.end()
   }

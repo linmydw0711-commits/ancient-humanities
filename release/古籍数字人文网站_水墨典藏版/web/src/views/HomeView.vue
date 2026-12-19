@@ -35,31 +35,45 @@ const latestRecords = computed(() => data.value?.latestRecords ?? [])
 const entryCards = computed(() => [
   {
     icon: 'book',
-    title: '古籍 · 版本',
-    desc: `${stats.value.books ?? 0} 部古籍 · ${stats.value.editions ?? 0} 个版本`,
-    queries: 'Q1 古籍版本查询　Q5 版本差异查询',
+    code: 'Q1',
+    title: '古籍版本',
+    desc: `查一部古籍的版本、卷册存佚、责任者与收藏（${stats.value.books ?? 0} 部 · ${stats.value.editions ?? 0} 版）`,
     to: '/books',
   },
   {
     icon: 'person',
-    title: '人物',
-    desc: `${stats.value.historicalPersons ?? 0} 位历史人物 · ${stats.value.textualPersons ?? 0} 位文本人物`,
-    queries: 'Q2 人物关联文献查询',
+    code: 'Q2',
+    title: '人物关联',
+    desc: '由人物查著述、版本责任、参与事件与文本人物对应',
     to: '/persons',
   },
   {
     icon: 'event',
+    code: 'Q3',
     title: '历史事件',
-    desc: `${stats.value.historicalEvents ?? 0} 项历史事件 · ${stats.value.textualEvents ?? 0} 个文本事件`,
-    queries: 'Q3 历史事件查询',
+    desc: '由事件查参与人物、关涉文本人物与相关文献记载',
     to: '/events',
   },
   {
     icon: 'record',
-    title: '文献记载',
-    desc: `${stats.value.records ?? 0} 条原始记载`,
-    queries: 'Q4 文献出处追溯　Q6 关联核验',
+    code: 'Q4',
+    title: '文献出处',
+    desc: '由记载追溯到版本、卷册、叶码与文本校验状态',
     to: '/records',
+  },
+  {
+    icon: 'compare',
+    code: 'Q5',
+    title: '版本对比',
+    desc: '同一古籍 2—3 个版本的卷册存佚、责任者并排比对',
+    to: '/books/AB001',
+  },
+  {
+    icon: 'verify',
+    code: 'Q6',
+    title: '知识核验',
+    desc: '人物对应、事件对应、记载疑误与解读的核定清单',
+    to: '/verification',
   },
 ])
 
@@ -312,18 +326,18 @@ function responsibilityText(book) {
           <div class="section-head">
             <div class="section-title">
               <span class="zone-badge">D</span>
-              <span>功能入口</span>
+              <span>六类查询</span>
             </div>
           </div>
-          <div class="grid grid--4">
-            <router-link v-for="card in entryCards" :key="card.title" :to="card.to" class="entry-card">
+          <div class="grid grid--3">
+            <router-link v-for="card in entryCards" :key="card.code" :to="card.to" class="entry-card">
               <div class="entry-card__top">
                 <span class="entry-card__mark"><EntryIcon :name="card.icon" /></span>
                 <span class="entry-card__title">{{ card.title }}</span>
+                <span class="entry-card__code">{{ card.code }}</span>
                 <span class="entry-card__arrow">→</span>
               </div>
               <p class="entry-card__desc">{{ card.desc }}</p>
-              <p class="entry-card__queries">{{ card.queries }}</p>
             </router-link>
           </div>
         </section>
@@ -808,16 +822,23 @@ function responsibilityText(book) {
   color: var(--text-faint);
 }
 
+.entry-card__code {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  font-size: 10.5px;
+  line-height: 15px;
+  letter-spacing: 0.06em;
+  color: var(--cinnabar);
+  border: 1px solid rgba(156, 59, 42, 0.35);
+  border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
 .entry-card__desc {
   margin: 0;
   font-size: 12.5px;
+  line-height: 1.7;
   color: var(--text-muted);
-}
-
-.entry-card__queries {
-  margin: 8px 0 0;
-  font-size: 11px;
-  color: var(--text-faint);
 }
 
 .table-wrap {

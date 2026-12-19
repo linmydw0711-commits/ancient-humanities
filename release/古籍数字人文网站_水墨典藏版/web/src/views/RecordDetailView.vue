@@ -3,8 +3,10 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api.js'
 import Breadcrumb from '../components/Breadcrumb.vue'
+import CopyCitation from '../components/CopyCitation.vue'
 import NotFoundPanel from '../components/NotFoundPanel.vue'
 import StatusBadge from '../components/StatusBadge.vue'
+import { recordCitation } from '../utils/citation.js'
 import { formatPages } from '../utils/format.js'
 
 const route = useRoute()
@@ -16,6 +18,9 @@ const error = ref('')
 const data = ref(null)
 
 const record = computed(() => data.value?.record ?? null)
+const citation = computed(() =>
+  recordCitation(record.value, data.value?.editionSources ?? [], data.value?.volumeSources ?? []),
+)
 const breadcrumb = computed(() => [
   { label: '首页', to: '/' },
   { label: '文献记载库', to: '/records' },
@@ -73,6 +78,7 @@ watch(() => route.params.recordId, load, { immediate: true })
           <h1 class="mono-title">{{ record.id }}</h1>
           <span v-if="record.type" class="badge">{{ record.type }}</span>
           <StatusBadge :status="record.verifyStatus" />
+          <CopyCitation :text="citation" />
         </div>
         <div class="detail-head__books">
           <span class="label">涉及古籍</span>
