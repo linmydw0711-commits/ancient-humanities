@@ -19,7 +19,21 @@ const result = ref({
 const tab = computed(() => (route.query.tab === 'textual' ? 'textual' : 'historical'))
 const keyword = ref(String(route.query.q ?? ''))
 const eventType = ref(String(route.query.type ?? ''))
+const sort = ref(String(route.query.sort ?? ''))
 const page = ref(Number(route.query.page ?? 1) || 1)
+
+const sortOptions = computed(() =>
+  tab.value === 'historical'
+    ? [
+        { value: '', label: '按名称' },
+        { value: 'time', label: '按时间' },
+        { value: 'pinyin', label: '按拼音' },
+      ]
+    : [
+        { value: '', label: '按编号' },
+        { value: 'pinyin', label: '按拼音' },
+      ],
+)
 
 async function load() {
   loading.value = true
@@ -29,6 +43,7 @@ async function load() {
       tab: route.query.tab,
       q: route.query.q,
       type: route.query.type,
+      sort: route.query.sort,
       page: route.query.page,
     })
     page.value = result.value.page
@@ -66,6 +81,7 @@ watch(
   (query) => {
     keyword.value = String(query.q ?? '')
     eventType.value = String(query.type ?? '')
+    sort.value = String(query.sort ?? '')
     page.value = Number(query.page ?? 1) || 1
     load()
   },
@@ -116,6 +132,12 @@ watch(
         >
           <option value="">全部</option>
           <option v-for="item in result.filters.types" :key="item" :value="item">{{ item }}</option>
+        </select>
+      </label>
+      <label class="filters__field">
+        排序
+        <select v-model="sort" class="input" @change="pushQuery({ sort: sort || undefined, page: undefined })">
+          <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
       <button class="btn btn--ghost filters__reset" type="button" @click="reset">重置</button>
