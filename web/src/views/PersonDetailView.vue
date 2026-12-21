@@ -8,6 +8,7 @@ import NotFoundPanel from '../components/NotFoundPanel.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { personCitation } from '../utils/citation.js'
 import { formatSource, truncate } from '../utils/format.js'
+import { portraitUrl } from '../utils/portraits.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -94,25 +95,31 @@ watch(() => route.params.personId, load, { immediate: true })
 
     <template v-else-if="person">
       <!-- B 人物信息 -->
-      <section class="card detail-head">
-        <div class="detail-head__title-row">
-          <h1>{{ person.name || person.id }}</h1>
-          <span class="badge badge--info">{{ person.id }}</span>
-          <span v-if="person.identity" class="badge">{{ person.identity }}</span>
-          <CopyCitation :text="citation" />
+      <section class="card detail-head person-head">
+        <div v-if="portraitUrl(person.id)" class="person-head__portrait">
+          <img :src="portraitUrl(person.id)" :alt="`${person.name} 画像`" />
+          <span class="person-head__credit">图像：维基共享资源</span>
         </div>
-        <div class="detail-head__meta">
-          <span>朝代：{{ person.dynasty || '未详' }}</span>
-          <span>生卒年代：{{ person.birthDeath || '未详' }}</span>
-          <span>籍贯：{{ person.hometown || '未详' }}</span>
-        </div>
-        <div class="detail-head__meta">
-          <span>名号 {{ aliasGroups.length }}</span>
-          <span>著述责任 {{ data.authorship.length }}</span>
-          <span>版本责任 {{ data.editionResponsibilities.length }}</span>
-          <span>参与事件 {{ data.events.length }}</span>
-          <span>人物对应 {{ data.correspondences.length }}</span>
-          <span>文献记载 {{ confirmedOccurrences.length + pendingOccurrences.length }}</span>
+        <div class="person-head__main">
+          <div class="detail-head__title-row">
+            <h1>{{ person.name || person.id }}</h1>
+            <span class="badge badge--info">{{ person.id }}</span>
+            <span v-if="person.identity" class="badge">{{ person.identity }}</span>
+            <CopyCitation :text="citation" />
+          </div>
+          <div class="detail-head__meta">
+            <span>朝代：{{ person.dynasty || '未详' }}</span>
+            <span>生卒年代：{{ person.birthDeath || '未详' }}</span>
+            <span>籍贯：{{ person.hometown || '未详' }}</span>
+          </div>
+          <div class="detail-head__meta">
+            <span>名号 {{ aliasGroups.length }}</span>
+            <span>著述责任 {{ data.authorship.length }}</span>
+            <span>版本责任 {{ data.editionResponsibilities.length }}</span>
+            <span>参与事件 {{ data.events.length }}</span>
+            <span>人物对应 {{ data.correspondences.length }}</span>
+            <span>文献记载 {{ confirmedOccurrences.length + pendingOccurrences.length }}</span>
+          </div>
         </div>
       </section>
 
@@ -409,5 +416,48 @@ watch(() => route.params.personId, load, { immediate: true })
   font-size: 13px;
   display: grid;
   gap: 4px;
+}
+
+/* 人物头像 */
+.person-head {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+
+.person-head__portrait {
+  flex: 0 0 148px;
+  text-align: center;
+}
+
+.person-head__portrait img {
+  width: 148px;
+  max-height: 196px;
+  object-fit: contain;
+  padding: 6px;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+}
+
+.person-head__credit {
+  display: block;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+
+.person-head__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .person-head {
+    flex-direction: column;
+  }
+
+  .person-head__portrait {
+    flex: 0 0 auto;
+  }
 }
 </style>

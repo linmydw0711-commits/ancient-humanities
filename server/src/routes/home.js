@@ -11,7 +11,7 @@ const LATEST_RECORD_LIMIT = 6
 router.get(
   '/home',
   wrap(async (_req, res) => {
-    const [stats, books, responsibilities, latestRecords, persons, textualPersons] = await Promise.all([
+    const [stats, books, responsibilities, latestRecords, persons] = await Promise.all([
       queryOne(
         `SELECT (SELECT COUNT(*) FROM ancient_books)       AS books,
                 (SELECT COUNT(*) FROM editions)           AS editions,
@@ -44,20 +44,12 @@ router.get(
       ),
       query(
         `SELECT hp.\`人物著录号\` AS id, hp.\`正名\` AS name, hp.\`朝代\` AS dynasty,
-                hp.\`生卒年代\` AS birthDeath, hp.\`身份\` AS identity,
+                hp.\`生卒年代\` AS birthDeath, hp.\`籍贯\` AS hometown, hp.\`身份\` AS identity,
                 (SELECT COUNT(*) FROM authorship_responsibilities r
                   WHERE r.\`人物著录号\` = hp.\`人物著录号\`) AS workCount,
                 (SELECT COUNT(*) FROM event_participations p
                   WHERE p.\`人物著录号\` = hp.\`人物著录号\`) AS eventCount
            FROM historical_persons hp`,
-      ),
-      query(
-        `SELECT tp.\`文本人物著录号\` AS id, tp.\`规范称谓\` AS name, tp.\`人物类别\` AS category,
-                tp.\`朝代描述\` AS dynastyDesc,
-                (SELECT COUNT(*) FROM person_occurrences o
-                  WHERE o.\`文本人物著录号\` = tp.\`文本人物著录号\`) AS occurrenceCount
-           FROM textual_persons tp
-          ORDER BY tp.\`文本人物著录号\``,
       ),
     ])
 
@@ -101,7 +93,6 @@ router.get(
         responsibilities: responsibilityMap.get(book.id) ?? [],
       })),
       persons: personFlow,
-      textualPersons,
       latestRecords: latestRecords.map((record) => {
         const source = sourceMap.get(record.id)
         return {
