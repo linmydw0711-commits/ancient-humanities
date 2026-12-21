@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { query, queryOne } from '../db.js'
 import { wrap } from '../http.js'
+import { dynastyRank } from '../utils/sort.js'
 import { getSourcesByRecordIds } from '../services/sources.js'
 
 const router = Router()
@@ -10,7 +11,7 @@ const LATEST_RECORD_LIMIT = 6
 router.get(
   '/home',
   wrap(async (_req, res) => {
-    const [stats, books, responsibilities, latestRecords] = await Promise.all([
+    const [stats, books, responsibilities, latestRecords, persons, textualPersons] = await Promise.all([
       queryOne(
         `SELECT (SELECT COUNT(*) FROM ancient_books)       AS books,
                 (SELECT COUNT(*) FROM editions)           AS editions,
@@ -41,7 +42,34 @@ router.get(
           ORDER BY \`记载著录号\` DESC
           LIMIT ${LATEST_RECORD_LIMIT}`,
       ),
+      query(
+        `SELECT hp.\`人物著录号\` AS id, hp.\`正名\` AS name, hp.\`朝代\` AS dynasty,
+                hp.\`生卒年代\` AS birthDeath, hp.\`身份\` AS identity,
+                (SELECT COUNT(*) FROM authorship_responsibilities r
+                  WHERE r.\`人物著录号\` = hp.\`人物著录号\`) AS workCount,
+                (SELECT COUNT(*) FROM event_participations p
+                  WHERE p.\`人物著录号\` = hp.\`人物著录号\`) AS eventCount
+           FROM historical_persons hp`,
+      ),
+      query(
+        `SELECT tp.\`文本人物著录号\` AS id, tp.\`规范称谓\` AS name, tp.\`人物类别\` AS category,
+                tp.\`朝代描述\` AS dynastyDesc,
+                (SELECT COUNT(*) FROM person_occurrences o
+                  WHERE o.\`文本人物著录号\` = tp.\`文本人物著录号\`) AS occurrenceCount
+           FROM textual_persons tp
+          ORDER BY tp.\`文本人物著录号\``,
+      ),
     ])
+
+    // 首页人物长卷：按朝代排序后等距抽取，保证从春秋到近现代都有代表
+    const personFlow = persons
+      .sort(
+        (a, b) =>
+          dynastyRank(a.dynasty) - dynastyRank(b.dynasty) ||
+          String(a.name ?? '').localeCompare(String(b.name ?? ''), 'zh-Hans-CN'),
+      )
+      .filter((_, index) => index % 2 === 0)
+      .slice(0, 24)
 
     const aliases = await query(
       `SELECT \`古籍编号\` AS bookId, \`别名\` AS alias
@@ -72,6 +100,8 @@ router.get(
         aliases: aliasMap.get(book.id) ?? [],
         responsibilities: responsibilityMap.get(book.id) ?? [],
       })),
+      persons: personFlow,
+      textualPersons,
       latestRecords: latestRecords.map((record) => {
         const source = sourceMap.get(record.id)
         return {

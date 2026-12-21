@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api.js'
-import EntryIcon from '../components/EntryIcon.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { coverUrl } from '../utils/covers.js'
 import { formatPages, formatTotalVolumes, truncate } from '../utils/format.js'
@@ -32,50 +31,13 @@ const stats = computed(() => data.value?.stats ?? {})
 const books = computed(() => data.value?.books ?? [])
 const latestRecords = computed(() => data.value?.latestRecords ?? [])
 
-const entryCards = computed(() => [
-  {
-    icon: 'book',
-    code: 'Q1',
-    title: '古籍版本',
-    desc: `查一部古籍的版本、卷册存佚、责任者与收藏（${stats.value.books ?? 0} 部 · ${stats.value.editions ?? 0} 版）`,
-    to: '/books',
-  },
-  {
-    icon: 'person',
-    code: 'Q2',
-    title: '人物关联',
-    desc: '由人物查著述、版本责任、参与事件与文本人物对应',
-    to: '/persons',
-  },
-  {
-    icon: 'event',
-    code: 'Q3',
-    title: '历史事件',
-    desc: '由事件查参与人物、关涉文本人物与相关文献记载',
-    to: '/events',
-  },
-  {
-    icon: 'record',
-    code: 'Q4',
-    title: '文献出处',
-    desc: '由记载追溯到版本、卷册、叶码与文本校验状态',
-    to: '/records',
-  },
-  {
-    icon: 'compare',
-    code: 'Q5',
-    title: '版本对比',
-    desc: '同一古籍 2—3 个版本的卷册存佚、责任者并排比对',
-    to: '/books/AB001',
-  },
-  {
-    icon: 'verify',
-    code: 'Q6',
-    title: '知识核验',
-    desc: '人物对应、事件对应、记载疑误与解读的核定清单',
-    to: '/verification',
-  },
-])
+/* ---------------- 人物长卷 ---------------- */
+const persons = computed(() => data.value?.persons ?? [])
+const textualPersons = computed(() => data.value?.textualPersons ?? [])
+
+// 复制一份内容接在尾部，配合 translateX(-50%) 实现无缝循环
+const personTrack = computed(() => [...persons.value, ...persons.value])
+const textualTrack = computed(() => [...textualPersons.value, ...textualPersons.value])
 
 /* ---------------- 检索横幅 ---------------- */
 function selectTab(key) {
@@ -321,24 +283,63 @@ function responsibilityText(book) {
           </div>
         </section>
 
-        <!-- D 功能入口 -->
-        <section class="section">
+        <!-- D 人物长卷 -->
+        <section class="section figures">
           <div class="section-head">
             <div class="section-title">
               <span class="zone-badge">D</span>
-              <span>六类查询</span>
+              <span>人物长卷</span>
+              <span class="count">
+                历史人物 {{ stats.historicalPersons ?? 0 }} 人 · 文本人物 {{ stats.textualPersons ?? 0 }} 人 · 悬停暂停
+              </span>
+            </div>
+            <router-link to="/persons" class="more-link">进入人物库 →</router-link>
+          </div>
+
+          <div class="figure-row">
+            <div class="figure-row__head">
+              <span class="figure-row__label">历史人物</span>
+              <span class="figure-row__hint">著录人物 · 点击查看著述与参与事件</span>
+            </div>
+            <div class="figure-viewport">
+              <div class="figure-track">
+                <router-link
+                  v-for="(person, index) in personTrack"
+                  :key="`h-${person.id}-${index}`"
+                  class="figure-card"
+                  :to="`/persons/${person.id}`"
+                >
+                  <span class="figure-card__name">{{ person.name }}</span>
+                  <span class="figure-card__meta">
+                    {{ person.dynasty || '朝代未详' }}<template v-if="person.birthDeath"> · {{ person.birthDeath }}</template>
+                  </span>
+                  <span class="figure-card__tag">{{ person.identity || '身份未详' }}</span>
+                  <span class="figure-card__stats">著述 {{ person.workCount }} · 事件 {{ person.eventCount }}</span>
+                </router-link>
+              </div>
             </div>
           </div>
-          <div class="grid grid--3">
-            <router-link v-for="card in entryCards" :key="card.code" :to="card.to" class="entry-card">
-              <div class="entry-card__top">
-                <span class="entry-card__mark"><EntryIcon :name="card.icon" /></span>
-                <span class="entry-card__title">{{ card.title }}</span>
-                <span class="entry-card__code">{{ card.code }}</span>
-                <span class="entry-card__arrow">→</span>
+
+          <div class="figure-row">
+            <div class="figure-row__head">
+              <span class="figure-row__label">文本人物</span>
+              <span class="figure-row__hint">文献中的称谓 · 与历史人物对应后可考订</span>
+            </div>
+            <div class="figure-viewport">
+              <div class="figure-track figure-track--reverse">
+                <router-link
+                  v-for="(person, index) in textualTrack"
+                  :key="`t-${person.id}-${index}`"
+                  class="figure-card"
+                  :to="`/textual-persons/${person.id}`"
+                >
+                  <span class="figure-card__name">{{ person.name }}</span>
+                  <span class="figure-card__meta">{{ person.dynastyDesc || '时代未详' }}</span>
+                  <span class="figure-card__tag">{{ person.category || '类别未详' }}</span>
+                  <span class="figure-card__stats">见载 {{ person.occurrenceCount }} 处</span>
+                </router-link>
               </div>
-              <p class="entry-card__desc">{{ card.desc }}</p>
-            </router-link>
+            </div>
           </div>
         </section>
 
@@ -772,73 +773,157 @@ function responsibilityText(book) {
   color: var(--ink-soft);
 }
 
-/* 功能入口 */
-.entry-card {
-  display: block;
-  padding: 16px 18px 15px;
+/* 人物长卷 */
+.figures {
+  overflow: hidden;
+}
+
+.figure-row {
+  margin-top: 12px;
+  padding: 12px 0 14px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--cinnabar);
   border-radius: 3px;
+}
+
+.figure-row__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 16px 10px;
+}
+
+.figure-row__label {
+  font-family: var(--font-kai);
+  font-size: 14.5px;
+  letter-spacing: 0.16em;
+  color: var(--brand-700);
+}
+
+.figure-row__label::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 11px;
+  margin-right: 7px;
+  background: var(--cinnabar);
+  vertical-align: -1px;
+}
+
+.figure-row__hint {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.figure-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+}
+
+.figure-track {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  /* 右内边距等于卡片间距，translateX(-50%) 才能严丝合缝地循环 */
+  padding: 2px 10px 4px 0;
+  animation: figure-flow 78s linear infinite;
+  will-change: transform;
+}
+
+.figure-track--reverse {
+  animation-direction: reverse;
+  animation-duration: 92s;
+}
+
+.figure-row:hover .figure-track,
+.figure-row:focus-within .figure-track {
+  animation-play-state: paused;
+}
+
+.figure-card {
+  flex: 0 0 auto;
+  width: 206px;
+  padding: 11px 14px 12px;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.97), rgba(249, 244, 235, 0.97));
+  border: 1px solid var(--line);
+  border-left: 2px solid rgba(156, 59, 42, 0.5);
+  border-radius: 2px;
   color: inherit;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-.entry-card:hover {
+.figure-card:hover {
   border-color: var(--line-strong);
-  border-top-color: var(--cinnabar-deep);
-  box-shadow: 0 8px 20px rgba(74, 58, 32, 0.12);
-  transform: translateY(-2px);
+  border-left-color: var(--cinnabar);
+  box-shadow: 0 10px 22px rgba(74, 58, 32, 0.14);
+  transform: translateY(-3px);
   color: inherit;
 }
 
-.entry-card__top {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 8px;
-}
-
-.entry-card__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
-  background: var(--brand-50);
-  border: 1px solid rgba(156, 59, 42, 0.28);
-  color: var(--cinnabar);
-}
-
-.entry-card__title {
-  flex: 1 1 auto;
+.figure-card__name {
+  display: block;
   font-family: var(--font-kai);
-  font-size: 16px;
-  letter-spacing: 0.1em;
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  color: var(--brand-700);
 }
 
-.entry-card__arrow {
-  color: var(--text-faint);
+.figure-card__meta {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--text-muted);
 }
 
-.entry-card__code {
-  flex: 0 0 auto;
-  padding: 1px 5px;
-  font-size: 10.5px;
-  line-height: 15px;
-  letter-spacing: 0.06em;
+.figure-card__tag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 16px;
   color: var(--cinnabar);
-  border: 1px solid rgba(156, 59, 42, 0.35);
+  border: 1px solid rgba(156, 59, 42, 0.28);
   border-radius: 2px;
+}
+
+.figure-card__stats {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
 
-.entry-card__desc {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: var(--text-muted);
+@keyframes figure-flow {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 640px) {
+  .figure-card {
+    width: 178px;
+  }
+
+  .figure-row__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure-track {
+    animation: none;
+  }
+
+  .figure-viewport {
+    overflow-x: auto;
+    mask-image: none;
+  }
 }
 
 .table-wrap {
