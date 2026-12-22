@@ -70,6 +70,7 @@ export async function ensureSchema() {
     await conn.query(await readFile(path.join(MIGRATION_DIR, '002_person_enrichment.sql'), 'utf8'))
     await conn.query(await readFile(path.join(MIGRATION_DIR, '003_wording.sql'), 'utf8'))
     await conn.query(await readFile(path.join(MIGRATION_DIR, '004_data_extras.sql'), 'utf8'))
+    await conn.query(await readFile(path.join(MIGRATION_DIR, '005_interpretation_source.sql'), 'utf8'))
   } catch (err) {
     console.error('[server] 数据库补丁执行失败：', err.message)
   } finally {

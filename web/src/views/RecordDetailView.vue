@@ -273,8 +273,11 @@ watch(() => route.params.recordId, load, { immediate: true })
               <span class="badge">解读 {{ item.interpretationNo }}</span>
               <span class="interpretation__researcher">{{ item.researcher || '研究者未著录' }}</span>
               <span class="interpretation__source">
-                出处：{{ item.publication || '未著录' }}
+                <template v-if="item.publication">
+                出处：{{ item.publication }}
                 <template v-if="item.publishYear">，{{ item.publishYear }}</template>
+              </template>
+              <template v-else>本站考订</template>
               </span>
               <StatusBadge :status="item.verifyStatus" />
             </header>
