@@ -435,7 +435,7 @@ watch(() => route.params.personId, load, { immediate: true })
   max-height: 196px;
   object-fit: contain;
   padding: 6px;
-  background: #fffdf8;
+  background: var(--card);
   border: 1px solid var(--line);
 }
 

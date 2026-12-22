@@ -83,7 +83,7 @@ function go(target) {
   padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
-  background: #fff;
+  background: var(--card);
   font-size: 12px;
   color: var(--text);
   cursor: pointer;
@@ -102,11 +102,11 @@ function go(target) {
 .pager__btn--active {
   background: var(--brand-700);
   border-color: var(--brand-700);
-  color: #fff;
+  color: var(--on-cinnabar);
 }
 
 .pager__btn--active:hover {
-  color: #fff;
+  color: var(--on-cinnabar);
 }
 
 .pager__gap {

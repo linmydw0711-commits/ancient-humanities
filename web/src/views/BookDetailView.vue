@@ -441,7 +441,7 @@ function scrollTo(id) {
 .cover-viewer img {
   max-width: min(92vw, 680px);
   max-height: 80vh;
-  border: 6px solid #fffdf8;
+  border: 6px solid var(--card);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
   object-fit: contain;
 }
@@ -449,13 +449,13 @@ function scrollTo(id) {
 .cover-viewer__caption {
   margin: 0;
   font-size: 12px;
-  color: #e8dfcd;
+  color: var(--footer-text);
   text-align: center;
 }
 
 .cover-viewer__hint {
   margin-left: 12px;
-  color: #a99e8a;
+  color: var(--footer-muted);
 }
 
 @keyframes viewerIn {

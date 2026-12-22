@@ -333,7 +333,7 @@ watch(() => route.params.recordId, load, { immediate: true })
 .original {
   margin-top: 14px;
   padding: 14px 16px;
-  background: #faf6ec;
+  background: var(--paper-2);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -349,7 +349,7 @@ watch(() => route.params.recordId, load, { immediate: true })
   padding: 12px 16px;
   margin-bottom: 16px;
   background: var(--warn-bg);
-  border-color: #f0d9b5;
+  border-color: var(--warn);
   color: var(--warn);
   font-size: 13px;
 }
@@ -407,7 +407,7 @@ watch(() => route.params.recordId, load, { immediate: true })
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #faf6ec;
+  background: var(--paper-2);
 }
 
 .mention__head {
@@ -469,7 +469,7 @@ watch(() => route.params.recordId, load, { immediate: true })
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #faf6ec;
+  background: var(--paper-2);
 }
 
 .interpretation__head {

@@ -326,7 +326,7 @@ watch(() => [route.params.bookId, route.query.v], load, { immediate: true })
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
-  background: #fff;
+  background: var(--card);
   text-align: left;
   cursor: pointer;
 }
@@ -364,7 +364,7 @@ watch(() => [route.params.bookId, route.query.v], load, { immediate: true })
 }
 
 .cell--diff {
-  background: #fdf8e8;
+  background: var(--warn-bg);
 }
 
 .stats-row {

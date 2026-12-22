@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #e7dac2;
+  background: var(--paper-3);
   animation: introExit 0.6s ease 4s forwards;
 }
 
@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
   background:
     repeating-linear-gradient(90deg, rgba(120, 98, 62, 0.03) 0 1px, transparent 1px 7px),
     repeating-linear-gradient(0deg, rgba(120, 98, 62, 0.024) 0 1px, transparent 1px 6px),
-    linear-gradient(135deg, #fdfaf1 0%, #f8f1e3 58%, #f0e5cf 100%);
+    linear-gradient(135deg, var(--paper-2) 0%, var(--paper) 58%, var(--paper-3) 100%);
   box-shadow:
     inset 0 0 0 1px rgba(120, 98, 62, 0.2),
     0 16px 38px rgba(74, 58, 32, 0.18),
@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
   width: 34px;
   height: 34px;
   background: var(--cinnabar);
-  color: #fff6e9;
+  color: var(--on-cinnabar);
   font-family: var(--font-brush);
   font-size: 21px;
   box-shadow: inset 0 0 0 1px rgba(255, 246, 233, 0.45);

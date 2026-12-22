@@ -428,7 +428,7 @@ onMounted(async () => {
 
 .stat {
   padding: 10px 12px;
-  background: #faf6ec;
+  background: var(--paper-2);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   display: flex;
@@ -481,7 +481,7 @@ onMounted(async () => {
 .schema__group {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #faf6ec;
+  background: var(--paper-2);
 }
 
 .schema__summary {
@@ -536,7 +536,7 @@ onMounted(async () => {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 12px 14px;
-  background: #faf6ec;
+  background: var(--paper-2);
 }
 
 .status-group__title {

@@ -502,7 +502,7 @@ watch(
 }
 
 mark {
-  background: #f6dfae;
+  background: var(--warn-bg);
   color: inherit;
   padding: 0 1px;
 }

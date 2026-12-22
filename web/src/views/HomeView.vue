@@ -410,11 +410,25 @@ function responsibilityText(book) {
   opacity: 1;
 }
 
+/* 用水墨底图叠一层主题纸色，让题头与当前底色协调 */
+.hero__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0.68;
+}
+
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(244, 239, 227, 0.05) 0%, rgba(244, 239, 227, 0.16) 55%, rgba(244, 239, 227, 0.72) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--paper) 5%, transparent) 0%,
+    color-mix(in srgb, var(--paper) 16%, transparent) 55%,
+    color-mix(in srgb, var(--paper) 72%, transparent) 100%
+  );
   pointer-events: none;
 }
 
@@ -491,7 +505,7 @@ function responsibilityText(book) {
   border: 1px solid var(--line-strong);
   border-right: none;
   border-radius: 3px 0 0 3px;
-  background: #fffdf8;
+  background: var(--card);
   font-family: var(--font-serif);
   font-size: 14.5px;
   color: var(--ink);
@@ -509,7 +523,7 @@ function responsibilityText(book) {
   border: 1px solid var(--cinnabar);
   border-radius: 0 3px 3px 0;
   background: var(--cinnabar);
-  color: #fff6e9;
+  color: var(--on-cinnabar);
   font-family: var(--font-serif);
   font-size: 15px;
   letter-spacing: 0.24em;
@@ -601,7 +615,7 @@ function responsibilityText(book) {
   height: 26px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   color: var(--brand-700);
   font-size: 16px;
   line-height: 1;
@@ -822,7 +836,7 @@ function responsibilityText(book) {
   height: 104px;
   font-family: var(--font-kai);
   font-size: 50px;
-  color: #fff8ee;
+  color: var(--on-cinnabar);
   background: var(--cinnabar);
   border-radius: 3px;
   box-shadow: inset 0 0 0 3px rgba(255, 248, 238, 0.35);

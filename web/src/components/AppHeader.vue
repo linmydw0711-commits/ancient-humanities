@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import ThemeSwitcher from './ThemeSwitcher.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -78,6 +79,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       </nav>
 
       <div class="header__right">
+        <ThemeSwitcher />
         <form v-if="!isHome" class="header__search" @submit.prevent="submitSearch">
           <input
             v-model="keyword"
@@ -109,14 +111,14 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(250, 246, 236, 0.96);
+  background: var(--paper-2);
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
 }
 
 .header__rule {
   height: 3px;
-  background: linear-gradient(90deg, #7d2b1e, #9c3b2a 30%, #b9855a 62%, #9c3b2a 88%, #7d2b1e);
+  background: linear-gradient(90deg, var(--cinnabar-deep), var(--cinnabar) 30%, var(--gold) 62%, var(--cinnabar) 88%, var(--cinnabar-deep));
   opacity: 0.85;
 }
 
@@ -226,7 +228,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   border: 1px solid var(--line-strong);
   border-right: none;
   border-radius: 3px 0 0 3px;
-  background: #fffdf8;
+  background: var(--card);
   color: var(--ink);
   font-size: 12px;
   font-family: var(--font-serif);
@@ -248,7 +250,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   border: 1px solid var(--cinnabar);
   border-radius: 0 3px 3px 0;
   background: var(--cinnabar);
-  color: #fff6e9;
+  color: var(--on-cinnabar);
   font-size: 12px;
   font-family: var(--font-serif);
   letter-spacing: 0.1em;
