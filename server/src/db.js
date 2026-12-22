@@ -14,6 +14,8 @@ const connectionOptions = {
   password: process.env.DB_PASSWORD || process.env.MYSQLPASSWORD,
   database: process.env.DB_NAME || process.env.MYSQLDATABASE,
   charset: 'utf8mb4',
+  // MySQL 8 默认使用 caching_sha2_password；非 TLS 连接下需允许取回公钥，否则本机与云端都会握手失败
+  allowPublicKeyRetrieval: true,
   ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 }
 
@@ -51,6 +53,8 @@ export async function ensureDatabase() {
  * 已上线库的结构与数据补丁：每次启动执行，语句本身幂等
  * 001 新增“排序纪年”列（列已存在则跳过，避免 ALTER 报错）
  * 002 补充人物关联数据（INSERT IGNORE，主键覆盖，可重复执行）
+ * 003 规范研究解读的发表出处（UPDATE，幂等）
+ * 004 补齐关键人物著述责任（INSERT IGNORE，幂等）
  */
 export async function ensureSchema() {
   const conn = await mysql.createConnection({ ...connectionOptions, multipleStatements: true })
@@ -64,6 +68,8 @@ export async function ensureSchema() {
       console.log('[server] 已为 historical_events 增加排序纪年列并回填')
     }
     await conn.query(await readFile(path.join(MIGRATION_DIR, '002_person_enrichment.sql'), 'utf8'))
+    await conn.query(await readFile(path.join(MIGRATION_DIR, '003_wording.sql'), 'utf8'))
+    await conn.query(await readFile(path.join(MIGRATION_DIR, '004_data_extras.sql'), 'utf8'))
   } catch (err) {
     console.error('[server] 数据库补丁执行失败：', err.message)
   } finally {

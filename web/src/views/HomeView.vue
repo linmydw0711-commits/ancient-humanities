@@ -328,9 +328,9 @@ function responsibilityText(book) {
                 <template v-if="featured.hometown"> · {{ featured.hometown }}</template>
               </p>
               <p class="featured__identity">{{ featured.identity || '身份未详' }}</p>
-              <p class="featured__stats">
-                <span>著述 {{ featured.workCount }}</span>
-                <span>参与事件 {{ featured.eventCount }}</span>
+              <p v-if="featured.workCount || featured.eventCount" class="featured__stats">
+                <span v-if="featured.workCount">著述 {{ featured.workCount }}</span>
+                <span v-if="featured.eventCount">参与事件 {{ featured.eventCount }}</span>
               </p>
               <div class="featured__actions">
                 <router-link class="btn" :to="`/persons/${featured.id}`">查看详情</router-link>

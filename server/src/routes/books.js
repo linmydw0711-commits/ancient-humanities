@@ -34,8 +34,12 @@ async function loadAliases(bookId) {
 
 /** 取书籍列表的主要责任者：优先“作者/编者且已确认” */
 function pickPrimaryResponsibilities(rows) {
-  const preferred = rows.filter((row) => ['作者', '编者'].includes(row.role) && row.status === '已确认')
+  const primaryRoles = ['作者', '编者', '编纂者', '传统归属']
+  const byRole = rows.filter((row) => primaryRoles.includes(row.role))
+  const preferred = byRole.filter((row) => row.status === '已确认')
   if (preferred.length) return preferred
+  // 撰述责任即使尚存疑，也比注释者更适合作“主要责任者”
+  if (byRole.length) return byRole
   const confirmed = rows.filter((row) => row.status === '已确认')
   if (confirmed.length) return confirmed
   return rows
@@ -131,7 +135,10 @@ router.get(
                FROM authorship_responsibilities r
                JOIN historical_persons p ON p.\`人物著录号\` = r.\`人物著录号\`
               WHERE r.\`古籍编号\` IN (${ids.map(() => '?').join(', ')})
-              ORDER BY r.\`古籍编号\`, r.\`责任类型\``,
+              ORDER BY r.\`古籍编号\`, CASE r.\`责任类型\`
+                         WHEN '作者' THEN 1 WHEN '传统归属' THEN 2 WHEN '编者' THEN 3
+                         WHEN '编纂者' THEN 4 WHEN '笺注者' THEN 5 WHEN '注释者' THEN 6
+                         WHEN '序跋作者' THEN 7 ELSE 8 END`,
             ids,
           ),
         ])
@@ -193,7 +200,10 @@ router.get(
            FROM authorship_responsibilities r
            JOIN historical_persons p ON p.\`人物著录号\` = r.\`人物著录号\`
           WHERE r.\`古籍编号\` = ?
-          ORDER BY r.\`责任类型\`, p.\`人物著录号\``,
+          ORDER BY CASE r.\`责任类型\`
+                    WHEN '作者' THEN 1 WHEN '传统归属' THEN 2 WHEN '编者' THEN 3
+                    WHEN '编纂者' THEN 4 WHEN '笺注者' THEN 5 WHEN '注释者' THEN 6
+                    WHEN '序跋作者' THEN 7 ELSE 8 END, p.\`人物著录号\``,
         [bookId],
       ),
       query(

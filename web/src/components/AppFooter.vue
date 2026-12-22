@@ -63,6 +63,15 @@ function replayIntro() {
         <button type="button" @click="backToTop">返回顶部 ↑</button>
       </nav>
     </div>
+    <div class="footer__bar">
+      <div class="container footer__bar-inner">
+        <span>© {{ new Date().getFullYear() }} 古籍数字人文 · 数据版本 V1.2</span>
+        <span class="footer__bar-links">
+          <router-link to="/about">关于本站</router-link>
+          <a href="mailto:feedback@guji-humanities.org">反馈邮箱</a>
+        </span>
+      </div>
+    </div>
   </footer>
 </template>
 
@@ -150,6 +159,41 @@ function replayIntro() {
   .footer__main {
     grid-template-columns: 1fr 1fr;
     gap: 22px;
+  }
+}
+
+.footer__bar {
+  border-top: 1px solid rgba(232, 223, 205, 0.12);
+}
+
+.footer__bar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  font-size: 12px;
+  color: #948875;
+}
+
+.footer__bar-links {
+  display: flex;
+  gap: 18px;
+}
+
+.footer__bar-links a {
+  color: #b8ac98;
+}
+
+.footer__bar-links a:hover {
+  color: #f1e2c6;
+}
+
+@media (max-width: 600px) {
+  .footer__bar-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 }
 

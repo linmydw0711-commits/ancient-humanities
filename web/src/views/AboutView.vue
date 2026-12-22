@@ -7,6 +7,8 @@ import { COVERS } from '../utils/covers.js'
 const loading = ref(true)
 const error = ref('')
 const stats = ref(null)
+// 构建时由 Vite 注入，避免手写日期过期
+const buildDate = __BUILD_DATE__
 
 const coverList = Object.entries(COVERS).map(([id, item]) => ({ id, ...item }))
 
@@ -217,7 +219,7 @@ onMounted(async () => {
     <section class="card about-head">
       <h1>关于本站</h1>
       <p class="muted">
-        面向古籍数字人文研究的版本—人物—事件关联数据库系统，用于课程教学与功能演示。
+        面向古籍版本、人物与事件关联检索与考证的研究平台。
       </p>
     </section>
 
@@ -336,10 +338,10 @@ onMounted(async () => {
     <section id="version" class="card block">
       <h2 class="block__title">版本信息</h2>
       <dl class="version">
-        <div><dt>数据版本</dt><dd>V1.2（示例数据）</dd></div>
-        <div><dt>文档更新时间</dt><dd>2026-12-17</dd></div>
-        <div><dt>编制单位</dt><dd>数据库系统课程大作业 第 12 组</dd></div>
-        <div><dt>提交材料</dt><dd>系统源码、数据库数据快照（V1.2）、启动与部署说明、功能测试记录</dd></div>
+        <div><dt>数据版本</dt><dd>V1.2</dd></div>
+        <div><dt>文档更新时间</dt><dd>{{ buildDate }}</dd></div>
+        <div><dt>编制单位</dt><dd>古籍数字人文研究组</dd></div>
+        <div><dt>数据来源</dt><dd>传世古籍整理本、公开书目数据与本站考订</dd></div>
       </dl>
 
       <div class="credits">
