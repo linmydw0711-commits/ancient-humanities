@@ -514,7 +514,7 @@ function responsibilityText(book) {
 
 .hero__input:focus {
   border-color: var(--brand-500);
-  box-shadow: inset 0 0 0 1px rgba(156, 59, 42, 0.18);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cinnabar) 18%, transparent);
 }
 
 .hero__btn {

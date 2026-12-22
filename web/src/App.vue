@@ -74,7 +74,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 .back-top:hover {
   background: var(--cinnabar);
-  color: #fff6e9;
+  color: var(--on-cinnabar);
   border-color: var(--cinnabar);
 }
 

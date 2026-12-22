@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
     radial-gradient(ellipse 60% 45% at 24% 28%, rgba(96, 92, 74, 0.2), transparent 70%),
     radial-gradient(ellipse 52% 40% at 78% 74%, rgba(120, 96, 58, 0.18), transparent 72%),
     radial-gradient(ellipse at 50% 50%, rgba(255, 253, 246, 0.4), transparent 78%),
-    linear-gradient(160deg, #e9dcc3 0%, #e2d3b6 52%, #d8c7a6 100%);
+    linear-gradient(160deg, var(--paper-2) 0%, var(--paper-3) 52%, var(--paper-3) 100%);
 }
 
 .intro__ground::after {
@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(120, 98, 62, 0.07) 0, rgba(250, 244, 232, 0.92) 10px, #f8f1e3 60px);
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 7%, transparent) 0, color-mix(in srgb, var(--paper-2) 92%, transparent) 10px, var(--paper-2) 60px);
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 52px, #000 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 52px, #000 100%);
   animation: unroll 3.2s cubic-bezier(0.5, 0.05, 0.22, 1) 0.3s forwards;

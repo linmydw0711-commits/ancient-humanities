@@ -6,129 +6,166 @@
   font-display: swap;
 }
 
+/* 主题色板：宣纸（默认，米黄底、墨字、朱印） */
 :root {
-  /* 主题色板：青瓷（默认） */
-  --paper: #e8eee9;
-  --paper-2: #f2f6f1;
-  --paper-3: #dbe5dd;
-  --ink: #232e2a;
-  --ink-soft: #4c5a54;
-  --ink-faint: #7b8a83;
-  --cinnabar: #8f4a34;
-  --cinnabar-deep: #723726;
-  --gold: #9c8a56;
-  --on-cinnabar: #fbfaf2;
+  --paper: #f4efe3;
+  --paper-2: #faf6ec;
+  --paper-3: #efe7d6;
+  --ink: #2c2822;
+  --ink-soft: #5d564a;
+  --ink-faint: #8c8474;
+  --cinnabar: #9c3b2a;
+  --cinnabar-deep: #7d2b1e;
+  --gold: #a9854f;
+  --on-cinnabar: #fff6e9;
 
-  --brand-900: #232e2a;
-  --brand-800: #303b35;
-  --brand-700: #8f4a34;
-  --brand-600: #a25c44;
-  --brand-500: #b4705a;
-  --brand-50: #eef4ee;
+  --brand-900: #2c2822;
+  --brand-800: #3b352c;
+  --brand-700: #9c3b2a;
+  --brand-600: #ad4a35;
+  --brand-500: #bb5c45;
+  --brand-50: #f7ece0;
 
   --bg: var(--paper);
-  --card: #fbfdf9;
-  --line: #cfd9d1;
-  --line-strong: #b5c4ba;
+  --card: #fffdf8;
+  --line: #e0d6c1;
+  --line-strong: #cdbfa3;
   --text: var(--ink);
   --text-muted: var(--ink-soft);
   --text-faint: var(--ink-faint);
-  --ok: #3f6248;
-  --ok-bg: #e3eee5;
-  --warn: #87642a;
-  --warn-bg: #f3ecd8;
-  --danger: #95352a;
-  --danger-bg: #f6e4de;
+  --ok: #4c6b4f;
+  --ok-bg: #eaf1e7;
+  --warn: #9a6a2c;
+  --warn-bg: #f8eed9;
+  --danger: #a33127;
+  --danger-bg: #f9e6e1;
 
-  /* 页脚（深色区） */
-  --footer-bg: #222a26;
-  --footer-text: #e6e8dd;
-  --footer-strong: #f2f4e8;
-  --footer-muted: #a7b0a6;
-  --footer-line: rgba(226, 232, 220, 0.14);
+  --footer-bg: #2b2721;
+  --footer-text: #e8dfcd;
+  --footer-strong: #f6efdf;
+  --footer-muted: #a99e8a;
+  --footer-line: rgba(232, 223, 205, 0.12);
 
   --radius: 4px;
-  --shadow: 0 1px 2px rgba(30, 36, 32, 0.05), 0 4px 14px rgba(30, 36, 32, 0.045);
+  --shadow: 0 1px 2px rgba(84, 66, 38, 0.05), 0 4px 14px rgba(84, 66, 38, 0.04);
   --max-width: 1320px;
   --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
   --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif;
   --font-brush: "Ma Shan Zheng", "Xingkai SC", "STXingkai", "Kaiti SC", "STKaiti", "KaiTi", cursive;
 }
 
-/* 靛青：浅靛底、玄青字、朱砂印 */
-:root[data-theme='indigo'] {
-  --paper: #e7eaf1;
-  --paper-2: #f1f3f8;
-  --paper-3: #dbe0ea;
-  --ink: #202633;
-  --ink-soft: #485165;
-  --ink-faint: #778399;
-  --cinnabar: #9c3b2a;
-  --cinnabar-deep: #7d2b1e;
-  --gold: #9d8a58;
-  --on-cinnabar: #fbf9f2;
+/* 竹青：淡竹青底、松烟字、赭印 */
+:root[data-theme='zhuqing'] {
+  --paper: #e7ede1;
+  --paper-2: #f2f6ec;
+  --paper-3: #dbe4d3;
+  --ink: #272f24;
+  --ink-soft: #4e5847;
+  --ink-faint: #7a8673;
+  --cinnabar: #a13a2b;
+  --cinnabar-deep: #7f2b1f;
+  --gold: #9d8a55;
+  --on-cinnabar: #fbfaf1;
 
-  --brand-900: #202633;
-  --brand-800: #2c3446;
-  --brand-700: #9c3b2a;
-  --brand-600: #ad4a35;
-  --brand-500: #bb5c45;
-  --brand-50: #eceff6;
+  --brand-900: #272f24;
+  --brand-800: #313a2d;
+  --brand-700: #a13a2b;
+  --brand-600: #b04b3a;
+  --brand-500: #bd5c4a;
+  --brand-50: #eef3e6;
 
-  --card: #fbfcfe;
-  --line: #cbd2df;
-  --line-strong: #b1bacb;
-  --ok: #3d6150;
-  --ok-bg: #e5eee9;
-  --warn: #8d6829;
-  --warn-bg: #f5eeda;
-  --danger: #9a3227;
-  --danger-bg: #f7e4df;
+  --card: #fbfdf4;
+  --line: #cfd9c5;
+  --line-strong: #b6c4a8;
+  --ok: #40623d;
+  --ok-bg: #e5eee0;
+  --warn: #87652a;
+  --warn-bg: #f4edd7;
+  --danger: #943327;
+  --danger-bg: #f6e4dc;
 
-  --footer-bg: #1f2430;
-  --footer-text: #e6e8f0;
-  --footer-strong: #f1f3f9;
-  --footer-muted: #a3aabb;
-  --footer-line: rgba(226, 230, 242, 0.14);
-  --shadow: 0 1px 2px rgba(28, 33, 45, 0.06), 0 4px 14px rgba(28, 33, 45, 0.05);
+  --footer-bg: #232a20;
+  --footer-text: #e8e9d8;
+  --footer-strong: #f3f4e4;
+  --footer-muted: #a6ae9c;
+  --footer-line: rgba(230, 232, 212, 0.14);
+  --shadow: 0 1px 2px rgba(32, 38, 28, 0.055), 0 4px 14px rgba(32, 38, 28, 0.045);
 }
 
-/* 竹月：淡竹青底、松烟字、绛印 */
-:root[data-theme='bamboo'] {
-  --paper: #e9eee3;
-  --paper-2: #f3f6ec;
-  --paper-3: #dde6d4;
-  --ink: #262d23;
-  --ink-soft: #4d5745;
-  --ink-faint: #798573;
-  --cinnabar: #8d3e33;
-  --cinnabar-deep: #703028;
-  --gold: #a08a4e;
-  --on-cinnabar: #fcfaf1;
+/* 月白：淡蓝白底、青灰字、朱印 */
+:root[data-theme='yuebai'] {
+  --paper: #e6eff2;
+  --paper-2: #f1f7f8;
+  --paper-3: #d8e5ea;
+  --ink: #223034;
+  --ink-soft: #495b61;
+  --ink-faint: #778a91;
+  --cinnabar: #a23a2a;
+  --cinnabar-deep: #7f2a1e;
+  --gold: #9b8a5b;
+  --on-cinnabar: #fbfaf3;
 
-  --brand-900: #262d23;
-  --brand-800: #313a2c;
-  --brand-700: #8d3e33;
-  --brand-600: #9d4d40;
-  --brand-500: #ad5e50;
-  --brand-50: #eff3e7;
+  --brand-900: #223034;
+  --brand-800: #2d3d42;
+  --brand-700: #a23a2a;
+  --brand-600: #b14b3a;
+  --brand-500: #be5c4a;
+  --brand-50: #eaf1f4;
 
-  --card: #fbfdf5;
-  --line: #d1dbc6;
-  --line-strong: #b8c6a9;
-  --ok: #40623f;
-  --ok-bg: #e6efe2;
-  --warn: #87652a;
-  --warn-bg: #f4edd8;
-  --danger: #943327;
-  --danger-bg: #f6e5dd;
+  --card: #fbfdfe;
+  --line: #c8d8de;
+  --line-strong: #adc2c9;
+  --ok: #3d6152;
+  --ok-bg: #e4eeea;
+  --warn: #8b6829;
+  --warn-bg: #f5eeda;
+  --danger: #99352a;
+  --danger-bg: #f7e4df;
 
-  --footer-bg: #232a21;
-  --footer-text: #e8e8d8;
-  --footer-strong: #f3f4e4;
-  --footer-muted: #a6ae9e;
-  --footer-line: rgba(230, 232, 214, 0.14);
-  --shadow: 0 1px 2px rgba(30, 38, 28, 0.055), 0 4px 14px rgba(30, 38, 28, 0.045);
+  --footer-bg: #1f2a2e;
+  --footer-text: #e6ecec;
+  --footer-strong: #f1f6f6;
+  --footer-muted: #a2aeb1;
+  --footer-line: rgba(224, 236, 238, 0.14);
+  --shadow: 0 1px 2px rgba(26, 38, 42, 0.06), 0 4px 14px rgba(26, 38, 42, 0.045);
+}
+
+/* 藕荷：淡藕粉底、紫檀字、绛印 */
+:root[data-theme='ouhe'] {
+  --paper: #efe4e8;
+  --paper-2: #f8f1f3;
+  --paper-3: #e5d6dd;
+  --ink: #2f2830;
+  --ink-soft: #584c56;
+  --ink-faint: #877981;
+  --cinnabar: #a03244;
+  --cinnabar-deep: #7e2534;
+  --gold: #a08356;
+  --on-cinnabar: #fdf7f4;
+
+  --brand-900: #2f2830;
+  --brand-800: #3a323b;
+  --brand-700: #a03244;
+  --brand-600: #b04355;
+  --brand-500: #bd5465;
+  --brand-50: #f6eaee;
+
+  --card: #fdf9fa;
+  --line: #dcc9d2;
+  --line-strong: #c6adb9;
+  --ok: #4b6249;
+  --ok-bg: #eaf0e6;
+  --warn: #8f672c;
+  --warn-bg: #f7efdb;
+  --danger: #9a2f34;
+  --danger-bg: #f8e3e3;
+
+  --footer-bg: #2a2329;
+  --footer-text: #ece2e6;
+  --footer-strong: #f7edf1;
+  --footer-muted: #b3a3aa;
+  --footer-line: rgba(240, 226, 232, 0.14);
+  --shadow: 0 1px 2px rgba(42, 30, 38, 0.055), 0 4px 14px rgba(42, 30, 38, 0.04);
 }
 
 * {

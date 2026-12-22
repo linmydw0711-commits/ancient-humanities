@@ -1,12 +1,13 @@
 // 主题切换：三套传统色（青瓷 / 靛青 / 竹月），偏好存本地
 export const THEMES = [
-  { key: 'celadon', label: '青瓷', color: '#cfe0d4' },
-  { key: 'indigo', label: '靛青', color: '#c8d1e4' },
-  { key: 'bamboo', label: '竹月', color: '#d5e2c4' },
+  { key: 'xuan', label: '宣纸', color: '#efe4cd' },
+  { key: 'zhuqing', label: '竹青', color: '#cfe0c9' },
+  { key: 'yuebai', label: '月白', color: '#d8e9ee' },
+  { key: 'ouhe', label: '藕荷', color: '#e6d4e0' },
 ]
 
 const STORAGE_KEY = 'theme'
-const DEFAULT_THEME = 'celadon'
+const DEFAULT_THEME = 'xuan'
 
 export function currentTheme() {
   const saved = localStorage.getItem(STORAGE_KEY)
