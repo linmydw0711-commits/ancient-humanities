@@ -37,9 +37,14 @@ const aliasGroups = computed(() => {
     { type: '谥号', items: [] },
     { type: '其他', items: [] },
   ]
+  // 同一名号可能被登记为多个类型，只保留首次出现的分组，避免重复展示
+  const seen = new Set()
   for (const alias of data.value?.aliases ?? []) {
+    const name = alias.name
+    if (!name || seen.has(name)) continue
+    seen.add(name)
     const group = groups.find((item) => item.type === alias.type) ?? groups[groups.length - 1]
-    group.items.push(alias.name)
+    group.items.push(name)
   }
   return groups.filter((group) => group.items.length)
 })
@@ -132,7 +137,7 @@ watch(() => route.params.personId, load, { immediate: true })
         <div v-else class="alias-groups">
           <div v-for="group in aliasGroups" :key="group.type" class="alias-group">
             <span class="alias-group__type">{{ group.type }}</span>
-            <span v-for="name in group.items" :key="name" class="badge badge--info">{{ group.type }} · {{ name }}</span>
+            <span v-for="name in group.items" :key="name" class="badge badge--info">{{ name }}</span>
           </div>
         </div>
       </section>

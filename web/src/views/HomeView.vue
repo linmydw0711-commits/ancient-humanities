@@ -92,11 +92,17 @@ onMounted(async () => {
 })
 
 /* ---------------- 古籍轮播 ---------------- */
-const PAGE_SIZE = 5
+// 宽屏一页 5 部，窄屏一页 1 部，避免手机端把所有书卡竖排堆叠
+const pageSize = ref(window.innerWidth <= 700 ? 1 : 5)
+function syncPageSize() {
+  pageSize.value = window.innerWidth <= 700 ? 1 : 5
+}
+onMounted(() => window.addEventListener('resize', syncPageSize))
+onBeforeUnmount(() => window.removeEventListener('resize', syncPageSize))
 const carouselPages = computed(() => {
   const list = books.value
   const result = []
-  for (let i = 0; i < list.length; i += PAGE_SIZE) result.push(list.slice(i, i + PAGE_SIZE))
+  for (let i = 0; i < list.length; i += pageSize.value) result.push(list.slice(i, i + pageSize.value))
   return result
 })
 const pageIndex = ref(0)
@@ -108,8 +114,8 @@ const visiblePage = computed(() => carouselPages.value[pageIndex.value] ?? [])
 const rangeLabel = computed(() => {
   const total = books.value.length
   if (!total) return ''
-  const start = pageIndex.value * PAGE_SIZE + 1
-  const end = Math.min((pageIndex.value + 1) * PAGE_SIZE, total)
+  const start = pageIndex.value * pageSize.value + 1
+  const end = Math.min((pageIndex.value + 1) * pageSize.value, total)
   return `第 ${start}–${end} 部，共 ${total} 部`
 })
 
@@ -224,7 +230,7 @@ function responsibilityText(book) {
         <section class="section carousel" @mouseenter="pause" @mouseleave="resume" @focusin="pause" @focusout="resume">
           <div class="section-head">
             <div class="section-title">
-              <span class="zone-badge">C</span>
+              <span class="zone-badge">典</span>
               <span>古籍推荐</span>
               <span class="count">{{ rangeLabel }}</span>
             </div>
@@ -302,7 +308,7 @@ function responsibilityText(book) {
         <section class="section">
           <div class="section-head">
             <div class="section-title">
-              <span class="zone-badge">D</span>
+              <span class="zone-badge">人</span>
               <span>今日人物</span>
             </div>
             <router-link to="/persons" class="more-link">人物库 →</router-link>
@@ -344,7 +350,7 @@ function responsibilityText(book) {
         <section class="section">
           <div class="section-head">
             <div class="section-title">
-              <span class="zone-badge">E</span>
+              <span class="zone-badge">录</span>
               <span>最新文献记载</span>
             </div>
             <router-link to="/records" class="more-link">查看全部 →</router-link>
@@ -408,15 +414,6 @@ function responsibilityText(book) {
   inset: 0;
   background: url("/ink-banner.svg") center 68% / cover no-repeat;
   opacity: 1;
-}
-
-/* 用水墨底图叠一层主题纸色，让题头与当前底色协调 */
-.hero__art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--paper);
-  opacity: 0.68;
 }
 
 .hero::after {
@@ -910,7 +907,8 @@ function responsibilityText(book) {
 }
 
 .table-wrap {
-  overflow: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .mono {
@@ -930,6 +928,59 @@ function responsibilityText(book) {
   }
   .carousel__viewport {
     padding: 0 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__panel {
+    padding: 14px 14px 16px;
+  }
+  .hero__tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hero__tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .hero__tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .hero__form {
+    flex-wrap: wrap;
+  }
+  .hero__input {
+    flex: 1 1 100%;
+    min-width: 0;
+    height: 42px;
+    font-size: 13px;
+    padding: 0 12px;
+    border-right: 1px solid var(--line-strong);
+    border-radius: 3px;
+  }
+  .hero__btn {
+    flex: 1 1 100%;
+    margin-top: 8px;
+    height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+    border-radius: 3px;
+  }
+  .hero__advanced {
+    display: none;
+  }
+  .hero__hot {
+    gap: 8px 12px;
+  }
+  .hero__hot-word {
+    font-size: 12px;
   }
 }
 </style>

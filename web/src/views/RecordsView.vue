@@ -93,7 +93,7 @@ watch(
   <div class="container page">
     <div class="list-head">
       <div class="list-head__title">
-        <span class="zone-badge">A</span>
+        <span class="zone-badge">录</span>
         <h1>文献记载库</h1>
         <span class="faint small">共 {{ result.total }} 条记载</span>
       </div>
@@ -104,7 +104,6 @@ watch(
     </div>
 
     <div class="card filters">
-      <span class="zone-badge">C</span>
       <label class="filters__field">
         记载类型
         <select v-model="recordType" class="input" @change="pushQuery({ type: recordType || undefined, page: undefined })">

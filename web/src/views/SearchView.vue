@@ -210,7 +210,6 @@ watch(
 <template>
   <div class="container page">
     <section class="card search-head">
-      <span class="zone-badge">B</span>
       <form class="search-head__form" @submit.prevent="submitSearch">
         <input v-model="keyword" class="input search-head__input" placeholder="输入关键词，检索古籍、版本、人物、事件与文献记载" />
         <button class="btn btn--primary" type="submit">检索</button>

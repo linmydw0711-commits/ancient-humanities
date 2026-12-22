@@ -103,7 +103,7 @@ watch(
   <div class="container page">
     <div class="list-head">
       <div class="list-head__title">
-        <span class="zone-badge">A</span>
+        <span class="zone-badge">验</span>
         <h1>知识关联核验</h1>
       </div>
       <form class="list-head__search" @submit.prevent="submitSearch">
@@ -126,7 +126,6 @@ watch(
     </div>
 
     <div class="card filters">
-      <span class="zone-badge">C</span>
       <template v-if="tab === 'person' || tab === 'event'">
         <span class="filters__field filters__field--wrap">
           核定状态

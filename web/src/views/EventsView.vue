@@ -93,7 +93,7 @@ watch(
   <div class="container page">
     <div class="list-head">
       <div class="list-head__title">
-        <span class="zone-badge">A</span>
+        <span class="zone-badge">事</span>
         <h1>事件库</h1>
       </div>
       <form class="list-head__search" @submit.prevent="submitSearch">
@@ -122,7 +122,6 @@ watch(
     </div>
 
     <div class="card filters">
-      <span class="zone-badge">B</span>
       <label class="filters__field">
         事件类型
         <select

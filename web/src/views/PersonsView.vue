@@ -96,7 +96,7 @@ watch(
   <div class="container page">
     <div class="list-head">
       <div class="list-head__title">
-        <span class="zone-badge">A</span>
+        <span class="zone-badge">人</span>
         <h1>人物库</h1>
       </div>
       <form class="list-head__search" @submit.prevent="submitSearch">
@@ -129,7 +129,6 @@ watch(
     </div>
 
     <div class="card filters">
-      <span class="zone-badge">B</span>
       <template v-if="tab === 'historical'">
         <label class="filters__field">
           朝代

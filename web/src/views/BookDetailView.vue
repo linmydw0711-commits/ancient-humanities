@@ -291,7 +291,6 @@ function scrollTo(id) {
         </div>
 
         <div class="compare-bar card">
-          <span class="zone-badge">E</span>
           <span>已选 {{ selected.length }} 个版本</span>
           <span v-if="selectHint" class="compare-bar__hint">{{ selectHint }}</span>
           <span v-else class="faint small">勾选 2—3 个版本后开始对比</span>

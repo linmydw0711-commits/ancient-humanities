@@ -105,7 +105,7 @@ function aliasText(book) {
   <div class="container page">
     <div class="list-head">
       <div class="list-head__title">
-        <span class="zone-badge">B</span>
+        <span class="zone-badge">典</span>
         <h1>古籍库</h1>
         <span class="muted">共 {{ result.total }} 部</span>
       </div>
@@ -116,7 +116,6 @@ function aliasText(book) {
     </div>
 
     <div class="card filters">
-      <span class="zone-badge">C</span>
       <label class="filters__field">
         文献类型
         <select v-model="type" class="input" @change="pushQuery({ type: type || undefined, page: undefined })">
@@ -144,11 +143,6 @@ function aliasText(book) {
         </span>
       </div>
       <button class="btn btn--ghost filters__reset" type="button" @click="reset">重置</button>
-    </div>
-
-    <div class="list-meta">
-      <span class="zone-badge">D</span>
-      <span>共 <strong>{{ result.total }}</strong> 部古籍</span>
     </div>
 
     <div v-if="loading" class="card empty">正在加载……</div>
@@ -283,14 +277,6 @@ function aliasText(book) {
 
 .filters__reset {
   margin-left: auto;
-}
-
-.list-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-  font-size: 13px;
 }
 
 .table-wrap {

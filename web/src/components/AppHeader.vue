@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import ThemeSwitcher from './ThemeSwitcher.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -79,7 +78,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
       </nav>
 
       <div class="header__right">
-        <ThemeSwitcher />
         <form v-if="!isHome" class="header__search" @submit.prevent="submitSearch">
           <input
             v-model="keyword"
@@ -320,9 +318,22 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   }
   .header__toggle {
     display: flex;
+    flex: 0 0 auto;
+  }
+  /* 让右侧检索区可收缩，避免把菜单按钮挤出屏幕 */
+  .header__right {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+  .header__search {
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .header__search-input {
-    width: 130px;
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .nav {
     display: none;
@@ -348,6 +359,28 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
   }
   .nav__item--active::after {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand {
+    gap: 8px;
+  }
+  .brand__logo {
+    width: 34px;
+    height: 34px;
+  }
+  .brand__name {
+    font-size: 15px;
+    letter-spacing: 0.06em;
+  }
+  .header__search-input {
+    font-size: 11.5px;
+    padding: 0 8px;
+  }
+  .header__search-btn {
+    padding: 0 10px;
+    letter-spacing: 0.04em;
   }
 }
 </style>
