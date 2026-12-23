@@ -44,6 +44,22 @@ export function editionCitation(book, edition, collections = [], responsibilitie
   return `${author}. ${title}[M/OL]. ${publish}[${citationDate()}]. ${absoluteUrl(path)}.`
 }
 
+/** 页叶范围：现代点校本用“页”，古籍卷册级用“叶”，避免出现“第186页叶” */
+function pageSpan(source) {
+  const from = String(source.pageFrom ?? '').trim()
+  if (!from) return ''
+  const to = String(source.pageTo ?? '').trim()
+  const stripUnit = (value) => value.replace(/[页叶]$/, '')
+  const start = stripUnit(from)
+  const end = to ? stripUnit(to) : ''
+  const hasEnd = Boolean(end) && end !== start
+  const isLeaf = source.precision === 'volume' || /叶/.test(from) || /叶/.test(to)
+  if (isLeaf) return hasEnd ? `${start}至${end}` : start
+  // “第186页–第188页”合写为“第186–188页”
+  const tail = hasEnd && start.startsWith('第') && end.startsWith('第') ? end.slice(1) : end
+  return hasEnd ? `${start}–${tail}页` : `${start}页`
+}
+
 /** 文献记载条目：出处取卷册级优先，其次版本级 */
 export function recordCitation(record, editionSources = [], volumeSources = []) {
   if (!record) return ''
@@ -53,7 +69,7 @@ export function recordCitation(record, editionSources = [], volumeSources = []) 
         source.bookTitle ? `《${source.bookTitle}》` : '',
         source.editionName,
         source.volumeNo,
-        source.pageFrom ? `${source.pageFrom}${source.pageTo && source.pageTo !== source.pageFrom ? `–${source.pageTo}` : ''}叶` : '',
+        pageSpan(source),
       ]
     : []
   const head = parts.filter(Boolean).join('')

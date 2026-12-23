@@ -174,6 +174,7 @@ function responsibilityText(book) {
       <div class="hero__art" aria-hidden="true"></div>
       <div class="container hero__inner">
         <div class="hero__panel">
+          <h1 class="sr-only">古籍数字人文数据库 · 版本—人物—事件关联检索</h1>
           <div class="hero__tabs" role="tablist" aria-label="检索分类">
             <button
               v-for="tab in tabs"

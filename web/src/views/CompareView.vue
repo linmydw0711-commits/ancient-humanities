@@ -35,9 +35,9 @@ const fields = [
 ]
 
 const columns = computed(() => {
+  // 只选 2 个版本时不再补占位列，第三列等选中后再出现
   const list = [...selected.value]
-  while (list.length < 3) list.push(null)
-  return list
+  return list.slice(0, 3)
 })
 
 const differences = computed(() => {

@@ -179,7 +179,10 @@ watch(
                 <span v-if="item.content">{{ truncate(item.content, 60) }}</span>
                 <span v-else class="faint">原文未转录</span>
               </td>
-              <td><StatusBadge :status="item.verifyStatus" /></td>
+              <td>
+                <StatusBadge :status="item.verifyStatus" />
+                <span v-if="item.verifyStatus === '存在疑误'" class="verify-note">与通行本对校存疑，待复核</span>
+              </td>
               <td class="small">
                 <template v-if="item.source">
                   {{ formatSourceDetail(item.source) }}

@@ -83,7 +83,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize))
             v-model="keyword"
             class="header__search-input"
             type="search"
-            placeholder="检索古籍、人物、事件或原文"
+            placeholder="检索古籍、人物、事件或记载"
             aria-label="全站检索"
           />
           <button class="header__search-btn" type="submit" aria-label="检索">检索</button>

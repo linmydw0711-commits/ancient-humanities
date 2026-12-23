@@ -78,6 +78,7 @@ watch(() => route.params.recordId, load, { immediate: true })
           <h1 class="mono-title">{{ record.id }}</h1>
           <span v-if="record.type" class="badge">{{ record.type }}</span>
           <StatusBadge :status="record.verifyStatus" />
+          <span v-if="record.verifyStatus === '存在疑误'" class="verify-note">与通行本对校存疑，待复核</span>
           <CopyCitation :text="citation" />
         </div>
         <div class="detail-head__books">

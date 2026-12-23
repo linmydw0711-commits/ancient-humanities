@@ -71,6 +71,11 @@ const tableGroups = [
       { name: 'person_occurrences', cn: '人物出现', use: '文本人物在具体记载中的出现序号、当次称谓、角色与位置' },
       { name: 'event_mentions', cn: '事件记述', use: '文本事件在具体记载中的记述序号与时间、地点、背景表达' },
       { name: 'event_related_persons', cn: '事件关涉人物', use: '文本事件关涉的文本人物及其角色，精确到出现序号' },
+    ],
+  },
+  {
+    name: '收藏与馆藏',
+    tables: [
       { name: 'collections', cn: '收藏', use: '版本与藏所之间的收藏关系、入藏时间与保存状况' },
       { name: 'repositories', cn: '藏所', use: '收藏机构名称、类型与所在地' },
     ],
@@ -249,6 +254,8 @@ onMounted(async () => {
         <div class="stat"><span class="stat__num">{{ stats.historicalEvents }}</span><span class="stat__label">项历史事件</span></div>
         <div class="stat"><span class="stat__num">{{ stats.textualEvents }}</span><span class="stat__label">个文本事件</span></div>
         <div class="stat"><span class="stat__num">{{ stats.interpretations }}</span><span class="stat__label">条研究解读</span></div>
+        <div class="stat"><span class="stat__num">{{ stats.repositories }}</span><span class="stat__label">家藏所</span></div>
+        <div class="stat"><span class="stat__num">{{ stats.digitalResources }}</span><span class="stat__label">项数字资源</span></div>
       </div>
     </section>
 
@@ -289,7 +296,7 @@ onMounted(async () => {
 
     <!-- D 数据库结构 -->
     <section id="schema" class="card block">
-      <h2 class="block__title">数据库结构<span class="count">7 组 · 27 张表</span></h2>
+      <h2 class="block__title">数据库结构<span class="count">8 组 · 27 张表</span></h2>
       <div class="schema">
         <details v-for="group in tableGroups" :key="group.name" class="schema__group">
           <summary class="schema__summary">

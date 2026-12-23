@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .env
+.env.remote
 .DS_Store
 *.log
 .screenshots/

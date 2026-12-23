@@ -399,6 +399,37 @@ h4 {
   text-align: center;
 }
 
+/* ---------- 详情页空板块：仅有“暂无…”时压缩高度，减少大块留白 ---------- */
+.card:has(> .block__empty) {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.card:has(> .block__empty) .block__title {
+  margin-bottom: 4px;
+}
+
+/* ---------- 疑误提示：跟在“存在疑误”徽标后 ---------- */
+.verify-note {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--warn);
+}
+
+/* ---------- 无障碍：仅屏幕阅读器可见 ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- 页脚上方的水墨过渡 ---------- */
 .ink-divider {
   height: 1px;
